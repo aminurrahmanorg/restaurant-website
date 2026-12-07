@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useSliderSlides } from "@/hooks/useShopData";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
@@ -76,13 +76,13 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (isError) {
     return (
-      <section className="relative overflow-hidden bg-secondary h-[240px] sm:h-[380px] md:h-[520px] lg:h-[600px] w-full rounded-none">
+      <section className="relative overflow-hidden bg-secondary h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] w-full rounded-none">
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center p-6">
           <p className="text-muted-foreground font-medium">
             Couldn&apos;t load the slider.{" "}
             {error instanceof Error ? error.message : ""}
           </p>
-          <Button className="btn-accent" onClick={() => refetch()}>
+          <Button className="btn-accent rounded-full" onClick={() => refetch()}>
             Retry
           </Button>
         </div>
@@ -92,12 +92,12 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (isLoading || isFetching) {
     return (
-      <section className="w-full p-3 md:px-0 md:pt-0 md:pb-6">
-        <div className="relative overflow-hidden w-full rounded-xl md:rounded-none aspect-[16/8] sm:aspect-[16/7] md:aspect-[16/7] xl:aspect-[16/9] xl:max-h-[700px] bg-secondary animate-pulse">
+      <section className="w-full">
+        <div className="relative overflow-hidden w-full h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] bg-secondary animate-pulse">
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-accent" />
             {isStuck && (
-              <Button className="btn-accent" onClick={() => refetch()}>
+              <Button className="btn-accent rounded-full" onClick={() => refetch()}>
                 Loading too long — Retry
               </Button>
             )}
@@ -109,7 +109,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (slides.length === 0) {
     return (
-      <section className="relative overflow-hidden bg-secondary h-[240px] sm:h-[380px] md:h-[520px] lg:h-[600px] w-full rounded-none">
+      <section className="relative overflow-hidden bg-secondary h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] w-full rounded-none">
         <div className="absolute inset-0 flex items-center justify-center">
           <p className="text-muted-foreground font-semibold">No slides configured</p>
         </div>
@@ -118,10 +118,10 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   }
 
   return (
-    <section className="w-full p-3 md:px-0 md:pt-0 md:pb-6">
+    <section className="w-full">
       {/* Slider Container */}
-      <div 
-        className="relative overflow-hidden group w-full rounded-xl md:rounded-none aspect-[16/8] sm:aspect-[16/7] md:aspect-[16/7] xl:aspect-[16/9] xl:max-h-[700px]"
+      <div
+        className="relative overflow-hidden group w-full h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] xl:h-[740px]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -156,8 +156,9 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
                 </Link>
               ) : (
                 <>
-                  {/* Left Vignette Overlay for Text Readability */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent z-10 pointer-events-none" />
+                  {/* Dark Gradient Overlay for Text Readability */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/20 z-10 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25 z-10 pointer-events-none" />
 
                   {/* Background Image with Ken Burns animation */}
                   <Image
@@ -168,16 +169,16 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
                     fetchPriority={index === 0 ? "high" : "low"}
                     className={`w-full h-full object-cover transition-transform duration-[8000ms] ease-out ${isActive ? "scale-100" : "scale-105"
                       }`}
-                    sizes="(max-width: 768px) 100vw, 90vw"
+                    sizes="100vw"
                   />
 
                   {/* Slide Content Layer */}
-                  <div className="absolute inset-0 z-20 flex items-center">
-                    <div className="container-shop w-full px-6 md:px-12 lg:px-16">
-                      <div className="max-w-xl md:max-w-2xl text-white flex flex-col gap-3 md:gap-5">
+                  <div className="absolute inset-0 z-20 flex items-center pt-16 md:pt-12">
+                    <div className="container-shop w-full px-6 sm:px-10 md:px-14 lg:px-20">
+                      <div className="max-w-xl md:max-w-2xl text-white flex flex-col gap-3.5 md:gap-5">
                         {hasHeading && (
                           <h1
-                            className={`text-lg sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight transition-all duration-700 delay-400 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] drop-shadow-sm transition-all duration-700 delay-300 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
                               }`}
                           >
                             {slide.heading}
@@ -185,7 +186,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
                         )}
                         {hasText && (
                           <p
-                            className={`text-xs sm:text-sm md:text-lg text-white/80 line-clamp-2 md:line-clamp-none transition-all duration-700 delay-600 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                            className={`text-sm sm:text-base md:text-lg text-white/85 max-w-lg leading-relaxed line-clamp-3 md:line-clamp-none transition-all duration-700 delay-500 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
                               }`}
                           >
                             {slide.text}
@@ -193,12 +194,13 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
                         )}
                         {slide.cta_text && (
                           <div
-                            className={`pt-1 md:pt-2 transition-all duration-700 delay-800 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                            className={`pt-2 md:pt-3 transition-all duration-700 delay-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
                               }`}
                           >
-                            <Link href={ctaTarget}>
-                              <Button className="rounded-full bg-accent text-accent-foreground hover:bg-accent/90 px-4 py-1.5 md:px-8 md:py-5 font-bold text-[11px] md:text-sm uppercase tracking-wider transition-all shadow-lg hover:shadow-accent/20 active:scale-95 duration-300 cursor-pointer">
-                                {slide.cta_text}
+                            <Link href={ctaTarget} className="inline-block group/btn">
+                              <Button className="rounded-full bg-red-600 hover:bg-red-700 text-white px-7 py-5 md:px-9 md:py-6 font-bold text-xs md:text-sm uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-red-600/30 hover:scale-[1.03] active:scale-95 cursor-pointer flex items-center gap-2.5">
+                                <span>{slide.cta_text}</span>
+                                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                               </Button>
                             </Link>
                           </div>

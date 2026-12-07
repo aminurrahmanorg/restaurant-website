@@ -3,7 +3,9 @@ import { Layout } from "@/components/shared/Layout";
 import { createClient } from "@/utils/supabase/server";
 import type { Metadata, Viewport } from "next";
 import { unstable_cache } from "next/cache";
-import { Inter, Sora } from "next/font/google";
+import Script from "next/script";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,13 +14,18 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-const sora = Sora({
+const sora = localFont({
+  src: [
+    { path: "../public/fonts/Sora-500.ttf", weight: "500", style: "normal" },
+    { path: "../public/fonts/Sora-600.ttf", weight: "600", style: "normal" },
+    { path: "../public/fonts/Sora-700.ttf", weight: "700", style: "normal" },
+    { path: "../public/fonts/Sora-800.ttf", weight: "800", style: "normal" },
+  ],
   variable: "--font-sora",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://suyeb-online-sports.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ashmatech.vercel.app";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -34,32 +41,25 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    template: "%s | Suyeb Online Sports",
-    default: "Suyeb Online Sports | Premium Sports Gear, Clothing & Accessories",
+    template: "%s | ashmatech",
+    default: "ashmatech-restaurant-website | PremRestaurant ries",
   },
   description:
-    "Suyeb Online Sports is your ultimate online destination in Bangladesh for 100% authentic sports gear, custom jerseys, football kits, cricket equipment, athletic clothing, and fitness accessories. Fast nationwide shipping & best prices guaranteed.",
+    "Ashmatech-restaurant-website",
   keywords: [
-    "Suyeb Online Sports",
-    "Suyeb Sports",
-    "Sports Shop Bangladesh",
-    "Online Sports Store BD",
-    "Custom Jersey Bangladesh",
-    "Football Jersey BD",
-    "Cricket Bats & Gear",
-    "Fitness Equipment Bangladesh",
-    "Athletic Wear BD",
-    "Gym Wear Bangladesh",
-    "Badminton Rackets BD",
-    "Sports Gear Shop",
+    "ashmatech-restaurant-website",
+    "ashmatech-restaurant-website",
+    "ashmatech",
+    "coffeshop",
+    "coffeshop",
   ],
-  authors: [{ name: "Suyeb Online Sports", url: siteUrl }],
-  creator: "SoftZeniq IT",
+  authors: [{ name: "ashmatech-restaurant-website", url: siteUrl }],
+  creator: "coffeshop",
   publisher: "Suyeb Online Sports",
-  applicationName: "Suyeb Online Sports",
+  applicationName: "ashmatech-restaurant-website",
   generator: "Next.js",
   referrer: "origin-when-cross-origin",
-  category: "Sports & Recreation",
+  category: "ashmatech-restaurant-website",
   formatDetection: {
     email: false,
     address: false,
@@ -73,11 +73,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Suyeb Online Sports | Premium Sports Gear & Clothing",
+    title: "ashmatech-restaurant-website, coffeshop",
     description:
-      "Shop genuine sports equipment, custom team jerseys, athletic wear, and fitness accessories at Suyeb Online Sports. Fast nationwide shipping in Bangladesh.",
+      "ashmatech-restaurant-website",
     url: siteUrl,
-    siteName: "Suyeb Online Sports",
+    siteName: "ashmatech-restaurant-website",
     locale: "en_US",
     alternateLocale: ["bn_BD"],
     type: "website",
@@ -86,16 +86,16 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Suyeb Online Sports - Authentic Sports Gear & Clothing",
+        alt: "ashmatech-restaurant-website - Authentic Sports Gear & Clothing",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Suyeb Online Sports | Premium Sports Gear & Apparel",
+    title: "ashmatech-restaurant-website",
     description:
-      "Discover authentic sports gear, custom jerseys, cricket bats, football accessories, and athletic wear at Suyeb Online Sports.",
+      "ashmatech-restaurant-website.",
     creator: "@suyebsports",
     images: ["/og-image.png"],
   },
@@ -311,22 +311,6 @@ export default async function RootLayout({
     >
       <head>
         <style dangerouslySetInnerHTML={{ __html: cssVariables }} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const theme = localStorage.getItem('site-theme-colors');
-                if (theme) {
-                  const colors = JSON.parse(theme);
-                  const root = document.documentElement;
-                  for (const [key, val] of Object.entries(colors)) {
-                    root.style.setProperty(key, val);
-                  }
-                }
-              } catch (e) {}
-            `,
-          }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdStore) }}

@@ -65,8 +65,8 @@
     --content-padding-x: 1rem;
     --content-padding-x-sm: 1.5rem;
     --content-padding-x-lg: 2rem;
-    --font-family-base: var(--font-inter), system-ui, -apple-system, sans-serif;
-    --font-family-heading: var(--font-sora), system-ui, -apple-system, sans-serif;
+    --font-family-base: Georgia, "Times New Roman", Times, serif;
+    --font-family-heading: Georgia, "Times New Roman", Times, serif;
 
     /* Base colors - Warm off-white and charcoal */
     --background: 40 20% 98%;

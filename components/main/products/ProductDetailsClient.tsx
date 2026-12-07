@@ -482,7 +482,7 @@ export default function ProductDetailsClient() {
       />
 
       <div
-        className={`container-shop section-padding ${isMobile ? "pb-28" : ""}`}
+        className={`container-shop section-padding pt-24 md:pt-28 ${isMobile ? "pb-28" : ""}`}
       >
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground mb-6 flex-wrap select-none">
@@ -673,7 +673,7 @@ export default function ProductDetailsClient() {
 
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <Clock className="h-3.5 w-3.5 text-amber-500" />
-                    <span>Ships in 24 Hours</span>
+                    <span>Freshly Prepared</span>
                   </div>
                 </div>
               )}
@@ -795,36 +795,36 @@ export default function ProductDetailsClient() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              <div className="flex flex-col items-center text-center gap-1.5 p-3 rounded-xl bg-card border border-border/80">
-                <Truck className="h-5 w-5 text-accent" />
-                <span className="text-[11px] font-bold text-foreground leading-tight">
-                  Fast Delivery
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
+                <Truck className="h-5 w-5 text-[#2c1810]" />
+                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
+                  Freshly Brewed
                 </span>
-                <span className="text-[10px] text-muted-foreground">All over Bangladesh</span>
+                <span className="text-[10px] text-[#5c473e]/80">Made to order</span>
               </div>
 
-              <div className="flex flex-col items-center text-center gap-1.5 p-3 rounded-xl bg-card border border-border/80">
-                <ShieldCheck className="h-5 w-5 text-accent" />
-                <span className="text-[11px] font-bold text-foreground leading-tight">
-                  100% Authentic
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
+                <ShieldCheck className="h-5 w-5 text-[#2c1810]" />
+                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
+                  100% Arabica
                 </span>
-                <span className="text-[10px] text-muted-foreground">Original Guarantee</span>
+                <span className="text-[10px] text-[#5c473e]/80">Single-origin beans</span>
               </div>
 
-              <div className="flex flex-col items-center text-center gap-1.5 p-3 rounded-xl bg-card border border-border/80">
-                <RefreshCw className="h-5 w-5 text-accent" />
-                <span className="text-[11px] font-bold text-foreground leading-tight">
-                  Easy Returns
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
+                <RefreshCw className="h-5 w-5 text-[#2c1810]" />
+                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
+                  5–10 Min Prep
                 </span>
-                <span className="text-[10px] text-muted-foreground">7 Days Exchange</span>
+                <span className="text-[10px] text-[#5c473e]/80">Hot &amp; fresh</span>
               </div>
 
-              <div className="flex flex-col items-center text-center gap-1.5 p-3 rounded-xl bg-card border border-border/80">
-                <CheckCircle2 className="h-5 w-5 text-accent" />
-                <span className="text-[11px] font-bold text-foreground leading-tight">
-                  Cash on Delivery
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
+                <CheckCircle2 className="h-5 w-5 text-[#2c1810]" />
+                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
+                  Dine-in &amp; Takeaway
                 </span>
-                <span className="text-[10px] text-muted-foreground">Pay on Hand</span>
+                <span className="text-[10px] text-[#5c473e]/80">Cash or Card</span>
               </div>
             </div>
 

@@ -173,7 +173,7 @@ export default function ShopPage() {
                 <span>Home</span>
               </Link>
               <ChevronRight className="h-3 w-3" />
-              <span className="text-foreground font-medium">Shop</span>
+              <span className="text-foreground font-medium">Menu</span>
               {selectedCategory && selectedCategory !== "all" && (
                 <>
                   <ChevronRight className="h-3 w-3" />
@@ -189,33 +189,33 @@ export default function ShopPage() {
             {/* Title and features badges */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-[#2c1810]">
                   {selectedCategory !== "all"
                     ? (selectedCategory.split(",").length > 1
                         ? "Multiple Categories"
-                        : categories.find((c) => c.slug === selectedCategory)?.name || "Shop Collection")
-                    : "All Products"}
+                        : categories.find((c) => c.slug === selectedCategory)?.name || "Menu Collection")
+                    : "Our Coffee & Cafe Menu"}
                 </h1>
-                <p className="hidden md:block text-xs md:text-sm text-muted-foreground mt-1">
-                  Explore our full catalog of premium merchandise and apparel.
+                <p className="hidden md:block text-xs md:text-sm text-[#5c473e]/80 mt-1.5">
+                  Handcrafted espresso, fresh-roasted brews, and artisanal cafe treats made daily.
                 </p>
               </div>
 
               {/* Feature Trust Badges */}
               <div className="hidden sm:flex flex-wrap items-center gap-3 shrink-0">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-3 py-1.5 rounded-full border border-border/80 shadow-xs">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>100% Authentic</span>
+                <div className="flex items-center gap-1.5 text-xs text-[#2c1810] bg-[#FFF9E8] px-3.5 py-1.5 rounded-full border border-[#2c1810]/10 shadow-xs">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Freshly Roasted Daily</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-3 py-1.5 rounded-full border border-border/80 shadow-xs">
-                  <Truck className="h-3.5 w-3.5 text-accent" />
-                  <span>Fast Shipping BD</span>
+                <div className="flex items-center gap-1.5 text-xs text-[#2c1810] bg-[#FFF9E8] px-3.5 py-1.5 rounded-full border border-[#2c1810]/10 shadow-xs">
+                  <Truck className="h-3.5 w-3.5 text-[#b4831e]" />
+                  <span>Artisanal Cafe Kitchen</span>
                 </div>
               </div>
             </div>
 
             {/* Quick Collection Status Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-3.5 scrollbar-none border-t border-border/40 mt-4">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-2.5 scrollbar-none border-t border-border/40 mt-2.5">
               <button
                 onClick={() => setSelectedStatus("all")}
                 className={`px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${

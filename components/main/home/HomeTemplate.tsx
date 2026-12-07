@@ -1,21 +1,26 @@
 "use client";
 import React from "react";
 import dynamic from "next/dynamic";
-import { FeaturedCategories } from "@/components/main/home/FeaturedCategories";
+// import { FeaturedCategories } from "@/components/main/home/FeaturedCategories";
+import { CoffeeFeatureSection } from "@/components/main/home/CoffeeFeatureSection";
+import { CoffeeHighlightsStrip } from "@/components/main/home/CoffeeHighlightsStrip";
+import { CoffeeProductsSection } from "@/components/main/home/CoffeeProductsSection";
 import { HeroSlider } from "@/components/main/home/HeroSlider";
+import { RevealSection } from "@/components/main/home/RevealSection";
+import { ShopStoryBanner } from "@/components/main/home/ShopStoryBanner";
 import { ProductCard } from "@/components/main/products/ProductCard";
 import { HomepageSection } from "@/hooks/useHomePageTemplates";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { SliderSlide, useNewArrivals } from "@/hooks/useShopData";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { BookingGallerySection } from "./BookingGallerySection";
 
-const BestSellers = dynamic(() => import("@/components/main/home/BestSellers").then((m) => m.BestSellers));
-const CustomerReviews = dynamic(() => import("@/components/main/home/CustomerReviews").then((m) => m.CustomerReviews));
-const FeaturedProducts = dynamic(() => import("@/components/main/home/FeaturedProducts").then((m) => m.FeaturedProducts));
+// const BestSellers = dynamic(() => import("@/components/main/home/BestSellers").then((m) => m.BestSellers));
+// const CustomerReviews = dynamic(() => import("@/components/main/home/CustomerReviews").then((m) => m.CustomerReviews));
+// const FeaturedProducts = dynamic(() => import("@/components/main/home/FeaturedProducts").then((m) => m.FeaturedProducts));
 const PromoBanners = dynamic(() => import("@/components/main/home/PromoBanners").then((m) => m.PromoBanners));
 const PromoOffers = dynamic(() => import("@/components/main/home/PromoOffers").then((m) => m.PromoOffers));
-const TrustBadges = dynamic(() => import("@/components/main/home/TrustBadges").then((m) => m.TrustBadges));
 
 function NewArrivalsSection({ section }: { section: HomepageSection }) {
   const { data: newArrivals = [] } = useNewArrivals();
@@ -75,11 +80,30 @@ export function DefaultHomepage({
     string,
     React.ComponentType<{ section: HomepageSection }>
   > = {
-    hero_slider: () => <HeroSlider initialSlides={initialSlides} />,
-    featured_categories: () => <FeaturedCategories />,
-    featured_products: () => <FeaturedProducts />,
-    best_sellers: () => <BestSellers />,
-    customer_reviews: () => <CustomerReviews />,
+    hero_slider: () => (
+      <>
+        <HeroSlider initialSlides={initialSlides} />
+        <RevealSection>
+          <CoffeeHighlightsStrip />
+        </RevealSection>
+        <RevealSection>
+          <CoffeeFeatureSection />
+        </RevealSection>
+        <RevealSection>
+          <CoffeeProductsSection />
+        </RevealSection>
+        <RevealSection>
+          <BookingGallerySection />
+        </RevealSection>
+        <RevealSection>
+          <ShopStoryBanner />
+        </RevealSection>
+      </>
+    ),
+    // featured_categories: () => <FeaturedCategories />,
+    // featured_products: () => <FeaturedProducts />,
+    // best_sellers: () => <BestSellers />,
+    // customer_reviews: () => <CustomerReviews />,
   };
 
   // Only allow specified sections and prevent duplicates
@@ -89,7 +113,6 @@ export function DefaultHomepage({
       "hero_slider",
       "featured_categories",
       "featured_products",
-      "new_arrivals",
       "best_sellers",
       "customer_reviews",
     ];
@@ -113,15 +136,10 @@ export function DefaultHomepage({
         }
 
         return (
-        <React.Fragment key={section.id}>
-            {section.section_type === "customer_reviews" && (
-              <PromoOffers />
-            )}
+          <React.Fragment key={section.id}>
+
             {content}
-            {section.section_type === "hero_slider" && <TrustBadges />}
-            {section.section_type === "featured_products" && (
-              <PromoBanners settings={section.settings_json} />
-            )}
+
           </React.Fragment>
         );
       })}

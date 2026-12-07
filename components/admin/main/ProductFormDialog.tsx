@@ -389,41 +389,6 @@ export function ProductFormDialog({
                 className="input-shop"
               />
             </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium mb-2">
-                Available Fabrics (Custom Jerseys)
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {globalFabrics.map((fabric) => {
-                  const isSelected = formData.fabrics.includes(
-                    fabric.fabric_name
-                  );
-                  return (
-                    <button
-                      type="button"
-                      key={fabric.id}
-                      onClick={() => {
-                        setFormData((prev) => ({
-                          ...prev,
-                          fabrics: isSelected
-                            ? prev.fabrics.filter(
-                                (f) => f !== fabric.fabric_name
-                              )
-                            : [...prev.fabrics, fabric.fabric_name],
-                        }));
-                      }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                        isSelected
-                          ? "border-accent bg-accent text-accent-foreground"
-                          : "border-border hover:border-accent/50 text-muted-foreground"
-                      }`}
-                    >
-                      {fabric.fabric_name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
           <div>
             <label className="block text-sm font-medium mb-2">
@@ -555,89 +520,6 @@ export function ProductFormDialog({
               folder="products"
               maxImages={5}
             />
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.is_variable}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    is_variable: e.target.checked,
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm font-medium">Variable Product</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.is_new}
-                onChange={(e) =>
-                  setFormData({ ...formData, is_new: e.target.checked })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm">New Arrival</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.is_best_seller}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    is_best_seller: e.target.checked,
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm">Best Seller</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.is_featured}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    is_featured: e.target.checked,
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm">Featured</span>
-            </label>
-            <label className="flex items-center gap-2 font-semibold">
-              <input
-                type="checkbox"
-                checked={formData.is_offer}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    is_offer: e.target.checked,
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm text-accent">Offer Product</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.hide_stock}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    hide_stock: e.target.checked,
-                  })
-                }
-                className="w-4 h-4"
-              />
-              <span className="text-sm">Hide Stock</span>
-            </label>
           </div>
           <div className="flex gap-3 pt-4">
             <Button

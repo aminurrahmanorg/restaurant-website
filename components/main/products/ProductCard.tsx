@@ -202,40 +202,6 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Action Buttons Row */}
-      {isOutOfStock ? (
-        <div className="mt-2 w-full">
-          <button
-            disabled
-            className="w-full bg-destructive/10 text-destructive border border-destructive/20 font-extrabold py-2 px-3 rounded-md text-xs text-center cursor-not-allowed opacity-80"
-          >
-            Stock Out
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 mt-2 w-full">
-          <button
-            onClick={handleBuyNow}
-            className="bg-accent/5 text-accent hover:bg-accent hover:text-accent-foreground font-bold py-2.5 px-1.5 sm:px-4 rounded-md text-[12px] sm:text-[15px] whitespace-nowrap flex-1 transition-all duration-200 shadow-sm active:scale-[0.98] text-center select-none flex items-center justify-center gap-1 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5 shrink-0 hidden sm:inline-block" />
-            <span>{t("product.orderNow")}</span>
-          </button>
-          <div className="relative group/cart shrink-0">
-            <button
-              onClick={handleAddToCartClick}
-              className="bg-accent/10 text-accent border border-accent/10 p-2 rounded-md transition-all duration-200 shrink-0 flex items-center justify-center h-10 w-10 active:scale-[0.98] cursor-pointer hover:bg-accent hover:text-accent-foreground"
-              aria-label="Add to cart"
-              title="Add to cart"
-            >
-              <ShoppingCart className="h-4.5 w-4.5" />
-            </button>
-            {/* Small hover tooltip below */}
-            <span className="pointer-events-none absolute -bottom-7 right-0 opacity-0 group-hover/cart:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-bold px-2 py-0.5 rounded shadow-md whitespace-nowrap z-40">
-              Add to cart
-            </span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
