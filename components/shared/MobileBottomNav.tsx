@@ -2,19 +2,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Phone, User, Store } from "lucide-react";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const { t } = useSiteSettings();
 
   if (pathname?.startsWith("/product")) {
     return null;
   }
 
   const navItems = [
-    { name: "Home", href: "/", icon: Home },
-    { name: "Menu", href: "/shop", icon: Store },
-    { name: "Contact", href: "/contact", icon: Phone },
-    { name: "Account", href: "/admin", icon: User },
+    { name: "nav.home", href: "/", icon: Home },
+    { name: "nav.menu", href: "/shop", icon: Store },
+    { name: "nav.contact", href: "/contact", icon: Phone },
+    { name: "nav.account", href: "/admin", icon: User },
   ];
 
   return (
@@ -34,7 +36,7 @@ export function MobileBottomNav() {
               <div className="relative">
                 <Icon className={`h-5 w-5 ${isActive ? "fill-accent/20" : ""}`} />
               </div>
-              <span className="text-[10px] font-medium leading-none">{item.name}</span>
+              <span className="text-[10px] font-medium leading-none">{t(item.name)}</span>
             </Link>
           );
         })}

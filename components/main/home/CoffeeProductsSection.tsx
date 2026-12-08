@@ -1,14 +1,18 @@
 "use client";
 
 import { useCategories, useProducts } from "@/hooks/useShopData";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { ArrowRight, ArrowUpRight, Coffee, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CoffeeProductModal, ModalProduct } from "../products/CoffeeProductModal";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 const MAX_HOME_PRODUCTS = 15;
 
 export function CoffeeProductsSection() {
+  const { lang } = useLanguage();
+  const { t } = useSiteSettings();
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
@@ -16,6 +20,8 @@ export function CoffeeProductsSection() {
   const [selectedProduct, setSelectedProduct] = useState<ModalProduct | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [cardsVisible, setCardsVisible] = useState(false);
+  const [translatedNames, setTranslatedNames] = useState<Record<string, string>>({});
+  const translationRequests = useRef(new Set<string>());
 
   useEffect(() => {
     if (productsLoading) return;
@@ -48,128 +54,301 @@ export function CoffeeProductsSection() {
     return filteredProducts.slice(0, MAX_HOME_PRODUCTS);
   }, [filteredProducts]);
 
+  useEffect(() => {
+    if (lang !== "ar") return;
+
+    visibleProducts.forEach((product) => {
+      if (product.name_ar || translatedNames[product.id] || translationRequests.current.has(product.id)) {
+        return;
+      }
+
+      translationRequests.current.add(product.id);
+      void fetch(`/api/translate-product-name?text=${encodeURIComponent(product.name)}`)
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`Product name translation failed (${response.status})`);
+          }
+          return (await response.json()) as { translated?: string };
+        })
+        .then(({ translated }) => {
+          if (translated?.trim()) {
+            setTranslatedNames((previous) => ({
+              ...previous,
+              [product.id]: translated.trim(),
+            }));
+          }
+        })
+        .catch((error: unknown) => {
+          console.error(`Unable to translate product ${product.id} to Arabic.`, error);
+        });
+    });
+  }, [lang, translatedNames, visibleProducts]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    products.forEach((product) => {
+      const categoryId = product.category_id || product.category?.id;
+      if (categoryId) {
+        counts.set(categoryId, (counts.get(categoryId) || 0) + 1);
+      }
+    });
+    return counts;
+  }, [products]);
+
   const handleCategoryChange = (categoryId: string) => {
     setSelectedCategoryId(categoryId);
   };
 
   return (
-    <section className="w-full bg-[#FFF9E8] py-16 md:py-24 overflow-x-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Centered Section Heading */}
-        <div className="text-center mb-10 md:mb-12">
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#2c1810] tracking-tight">
-            Explore Our Coffee
-          </h2>
+    <section className="relative w-full overflow-hidden bg-brand-cream pt-20 pb-16 md:pt-28 md:pb-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full border border-brand-gold/20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-brand-forest/5"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-9 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-gold/40 bg-white/70 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-forest">
+              <Sparkles className="h-3.5 w-3.5 text-brand-gold-dark" />
+              {t("coffee.products.eyebrow")}
+            </p>
+            <h2 className="font-serif text-3xl font-bold leading-tight tracking-tight text-brand-forest sm:text-4xl md:text-5xl">
+              {t("coffee.products.title")}
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-brand-muted sm:text-base">
+              {t("coffee.products.description")}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 self-start rounded-2xl border border-brand-forest/10 bg-white/70 px-4 py-3 md:self-auto">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-forest text-brand-gold">
+              <Coffee className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-lg font-bold leading-tight text-brand-forest">
+                {productsLoading ? "—" : products.length}
+              </p>
+              <p className="text-xs text-brand-muted">
+                {t("coffee.products.freshFavorites")}
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Dynamic Category Filter Pills */}
-        <div className="flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto pb-3 mb-10 no-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleCategoryChange("all")}
-            className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${selectedCategoryId === "all"
-              ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-              : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
-              }`}
+        <div className="mb-6 rounded-3xl border border-brand-forest/10 bg-white/70 p-4 shadow-sm shadow-brand-forest/5 sm:p-5">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-brand-forest">
+                {t("coffee.products.browse")}
+              </p>
+              <p className="mt-1 text-xs text-brand-muted">
+                {t("coffee.products.pick")}
+              </p>
+            </div>
+            <p
+              aria-live="polite"
+              className="shrink-0 text-xs font-medium text-brand-muted"
+            >
+              {productsLoading
+                ? t("coffee.products.loading")
+                : `${filteredProducts.length} ${t(
+                    filteredProducts.length === 1
+                      ? "coffee.products.item"
+                      : "coffee.products.items",
+                  )}`}
+            </p>
+          </div>
+
+          <div
+            aria-label={t("coffee.products.filterLabel")}
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar"
+            role="group"
           >
-            All
-          </button>
+            <button
+              type="button"
+              aria-pressed={selectedCategoryId === "all"}
+              onClick={() => handleCategoryChange("all")}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all duration-300 sm:text-sm ${
+                selectedCategoryId === "all"
+                  ? "border-brand-forest bg-brand-forest text-brand-gold shadow-md shadow-brand-forest/15"
+                  : "border-brand-forest/10 bg-brand-cream text-brand-forest/75 hover:border-brand-gold/60 hover:bg-brand-gold-light/40"
+              }`}
+            >
+              {t("coffee.products.all")}
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] ${
+                  selectedCategoryId === "all"
+                    ? "bg-white/15 text-brand-gold-light"
+                    : "bg-brand-forest/5 text-brand-muted"
+                }`}
+              >
+                {productsLoading ? "—" : products.length}
+              </span>
+            </button>
 
-          {!categoriesLoading &&
-            categories.map((category) => {
-              const isActive = selectedCategoryId === category.id;
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  onClick={() => handleCategoryChange(category.id)}
-                  className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${isActive
-                    ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-                    : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
+            {!categoriesLoading &&
+              categories.map((category) => {
+                const isActive = selectedCategoryId === category.id;
+                const count = categoryCounts.get(category.id) || 0;
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleCategoryChange(category.id)}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all duration-300 sm:text-sm ${
+                      isActive
+                        ? "border-brand-forest bg-brand-forest text-brand-gold shadow-md shadow-brand-forest/15"
+                        : "border-brand-forest/10 bg-brand-cream text-brand-forest/75 hover:border-brand-gold/60 hover:bg-brand-gold-light/40"
                     }`}
-                >
-                  {category.name}
-                </button>
-              );
-            })}
+                  >
+                    {category.name}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-white/15 text-brand-gold-light"
+                          : "bg-brand-forest/5 text-brand-muted"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
         </div>
 
-        {/* Products Grid + Carousel Controls */}
         {productsLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-5">
+            {Array.from({ length: 8 }, (_, index) => (
               <div
-                key={i}
-                className="h-[360px] rounded-2xl bg-black/5 animate-pulse"
-              />
+                key={index}
+                className="overflow-hidden rounded-3xl border border-brand-forest/5 bg-white p-3 shadow-sm"
+              >
+                <div className="aspect-[4/3] animate-pulse rounded-2xl bg-brand-forest/5" />
+                <div className="space-y-3 p-2 pt-4">
+                  <div className="h-3 w-1/3 animate-pulse rounded bg-brand-forest/5" />
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-brand-forest/5" />
+                  <div className="mt-5 h-8 animate-pulse rounded-xl bg-brand-forest/5" />
+                </div>
+              </div>
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="text-center py-14 bg-white/60 rounded-2xl border border-[#2c1810]/10">
-            <p className="text-[#5c473e] font-medium">
-              No products available in this category.
+          <div className="rounded-3xl border border-brand-forest/10 bg-white/70 px-6 py-16 text-center">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-cream text-brand-forest">
+              <Coffee className="h-6 w-6" />
+            </span>
+            <h3 className="mt-5 text-lg font-bold text-brand-forest">
+              {t("coffee.products.emptyTitle")}
+            </h3>
+            <p className="mt-2 text-sm text-brand-muted">
+              {t("coffee.products.emptyDescription")}
             </p>
           </div>
         ) : (
-          <div className="relative">
-            <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
+          <div>
+            <div
+              ref={gridRef}
+              className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
+            >
               {visibleProducts.map((product, index) => {
                 const imageUrl =
                   (Array.isArray(product.images) && product.images[0]) ||
                   "/placeholder.png";
-                const displayPrice =
-                  product.sale_price && product.sale_price < product.price
-                  ? product.sale_price
-                  : product.price;
+                const salePrice = product.sale_price;
+                const isOnSale =
+                  salePrice !== null && salePrice < product.price;
+                const displayPrice = isOnSale ? salePrice : product.price;
+                const productName =
+                  (lang === "ar" &&
+                  (translatedNames[product.id] || product.name_ar)
+                    ? translatedNames[product.id] || product.name_ar
+                    : product.name) || "";
+                const modalProduct =
+                  lang === "ar" && !product.name_ar && translatedNames[product.id]
+                    ? { ...product, name_ar: translatedNames[product.id] }
+                    : product;
 
                 return (
                   <button
                     key={product.id}
                     type="button"
-                    onClick={() => setSelectedProduct(product)}
-                    style={{ transitionDelay: `${Math.min(index, 7) * 60}ms` }}
-                    className={`group text-left bg-white rounded-2xl overflow-hidden border border-[#2c1810]/8 shadow-[0_8px_24px_rgba(44,24,16,0.05)] hover:shadow-[0_16px_36px_rgba(44,24,16,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer ${cardsVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                      }`}
+                    aria-label={`${t("coffee.products.viewDetails")} ${productName}`}
+                    onClick={() => setSelectedProduct(modalProduct)}
+                    style={{ transitionDelay: `${Math.min(index, 7) * 50}ms` }}
+                    className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-brand-forest/8 bg-white text-left shadow-[0_8px_24px_rgba(16,44,36,0.05)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(16,44,36,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 ${
+                      cardsVisible
+                        ? "translate-y-0 opacity-100"
+                        : "translate-y-6 opacity-0"
+                    }`}
                   >
-                    {/* Product Image */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f4f1ea]">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-cream-soft">
                       <img
                         src={imageUrl}
-                        alt={product.name}
+                        alt={productName}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-forest/20 via-transparent to-transparent opacity-70" />
+                      <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                        {product.is_best_seller && (
+                          <span className="rounded-full bg-brand-forest px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-brand-gold-light shadow-sm sm:text-[10px]">
+                            {t("coffee.products.favorite")}
+                          </span>
+                        )}
+                        {product.is_new && (
+                          <span className="rounded-full bg-brand-gold px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-brand-forest shadow-sm sm:text-[10px]">
+                            {t("coffee.products.new")}
+                          </span>
+                        )}
+                        {isOnSale && (
+                          <span className="rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-brand-forest shadow-sm sm:text-[10px]">
+                            {t("coffee.products.offer")}
+                          </span>
+                        )}
+                      </div>
+                      <span className="absolute bottom-3 right-3 flex h-9 w-9 translate-y-1 items-center justify-center rounded-full bg-white/95 text-brand-forest opacity-0 shadow-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
                     </div>
 
-                    {/* Product Info */}
-                    <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2.5">
-                      <div>
+                    <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                      <div className="min-h-24">
                         {product.category?.name && (
-                          <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#b4831e] mb-1">
+                          <span className="mb-2 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-brand-gold-dark sm:text-[10px]">
+                            <span className="h-1 w-1 rounded-full bg-brand-gold-dark" />
                             {product.category.name}
                           </span>
                         )}
-                        <h3 className="font-serif text-lg font-bold text-[#2c1810] leading-snug line-clamp-2 group-hover:text-[#8b5e34] transition-colors">
-                          {product.name}
+                        <h3 className="line-clamp-2 font-serif text-sm font-bold leading-snug text-brand-forest transition-colors group-hover:text-brand-forest-soft sm:text-base">
+                          {productName}
                         </h3>
+                        {product.short_description && (
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-brand-muted">
+                            {product.short_description}
+                          </p>
+                        )}
                       </div>
 
-                      <div className="pt-3 border-t border-[#2c1810]/8 flex items-center justify-between">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-base font-bold text-[#2c1810]">
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-brand-forest/8 pt-3">
+                        <div className="flex min-w-0 items-baseline gap-2">
+                          <span className="truncate text-sm font-bold text-brand-forest sm:text-base">
                             ৳{displayPrice}
                           </span>
-                              {
-                                product.sale_price &&
-                                  product.sale_price < product.price && (
-                                    <span className="text-xs text-[#5c473e]/50 line-through">
-                                      ৳{product.price}
-                                    </span>
-                                  )
-                              }
+                          {isOnSale && (
+                            <span className="text-xs text-brand-muted/60 line-through">
+                              ৳{product.price}
+                            </span>
+                          )}
                         </div>
-                        <span className="w-8 h-8 rounded-full bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center group-hover:bg-[#f5d042] transition-colors duration-300">
-                          <ArrowUpRight className="h-4 w-4" />
+                        <span className="shrink-0 text-[10px] font-semibold text-brand-muted transition-colors group-hover:text-brand-forest">
+                          {t("coffee.products.quickView")}
                         </span>
                       </div>
                     </div>
@@ -178,13 +357,20 @@ export function CoffeeProductsSection() {
               })}
             </div>
 
-            {/* View Full Menu Button */}
-            <div className="flex justify-center mt-10">
+            {filteredProducts.length > visibleProducts.length && (
+              <p className="mt-5 text-center text-xs text-brand-muted">
+                {t("coffee.products.showing")
+                  .replace("{{visible}}", String(visibleProducts.length))
+                  .replace("{{total}}", String(filteredProducts.length))}
+              </p>
+            )}
+
+            <div className="mt-10 flex justify-center">
               <Link
                 href="/shop"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-8 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-brand-forest px-7 py-3.5 text-sm font-semibold text-brand-gold shadow-lg shadow-brand-forest/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-forest-soft hover:shadow-xl active:scale-95"
               >
-                <span>View Full Menu</span>
+                <span>{t("coffee.products.viewAll")}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>

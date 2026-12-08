@@ -16,7 +16,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { t, formatCurrency } = useSiteSettings();
+  const { t, formatCurrency, activeLanguage } = useSiteSettings();
   const { addItem } = useCart();
   const router = useRouter();
   const { getProductRating } = useProductRatingStats();
@@ -57,6 +57,8 @@ export function ProductCard({ product }: ProductCardProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const isStockHidden = hideStockMap[product.id] ?? (product as any)?.hide_stock ?? false;
   const isOutOfStock = product.stock <= 0 || isStockHidden;
+  const productName =
+    activeLanguage === "ar" ? product.name_ar || product.name : product.name;
 
   const hasDiscount = product.sale_price && product.sale_price < product.price;
   const discountPercent = hasDiscount
@@ -95,7 +97,7 @@ export function ProductCard({ product }: ProductCardProps) {
     });
 
     toast.success(t("product.addedToCart") || "Product added to cart", {
-      description: `1x ${product.name}`,
+      description: `1x ${productName}`,
     });
   };
 
@@ -119,7 +121,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <Link href={`/products/${product.slug}`} className="block w-full h-full relative overflow-hidden">
             <Image
               src={hoverImage || mainImage}
-              alt={product.name}
+              alt={productName}
               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               height={320}
               width={320}
@@ -141,7 +143,7 @@ export function ProductCard({ product }: ProductCardProps) {
           {isOutOfStock && (
             <div className="absolute inset-0 bg-background/60 backdrop-blur-[1px] flex items-center justify-center z-10">
               <span className="bg-destructive text-destructive-foreground px-2.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider shadow-sm">
-                Stock Out
+                {t("product.outOfStock")}
               </span>
             </div>
           )}
@@ -158,7 +160,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="pt-2 pb-0.5 flex flex-col">
           <Link href={`/products/${product.slug}`} className="block group-hover:text-accent transition-colors">
             <h3 className="font-semibold text-[16px] line-clamp-2 leading-5 h-10 overflow-hidden text-ellipsis text-foreground/90 transition-colors group-hover:text-accent">
-              {product.name}
+              {productName}
             </h3>
           </Link>
 

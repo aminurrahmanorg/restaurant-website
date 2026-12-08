@@ -4,6 +4,7 @@ import { useCreateReview } from "@/hooks/useProductReviews";
 import { cn } from "@/lib/utils";
 import { Loader2, Star } from "lucide-react";
 import { useState } from "react";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 interface ReviewFormProps {
   productId: string;
@@ -16,6 +17,7 @@ export function ReviewForm({
   productName,
   onSuccess,
 }: ReviewFormProps) {
+  const { t } = useSiteSettings();
   const createReview = useCreateReview();
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -46,7 +48,7 @@ export function ReviewForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label className="block text-sm font-medium mb-2">
-          Rating for {productName}
+          {t("reviewForm.ratingFor")} {productName}
         </label>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((star) => (
@@ -56,6 +58,7 @@ export function ReviewForm({
               onClick={() => setRating(star)}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
+              aria-label={t("reviewForm.rateStars").replace("{count}", String(star))}
               className="p-1 transition-colors"
             >
               <Star
@@ -72,24 +75,28 @@ export function ReviewForm({
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-2">Your Name *</label>
+        <label className="block text-sm font-medium mb-2">
+          {t("reviewForm.yourName")} *
+        </label>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="input-shop"
-          placeholder="Enter your name"
+          placeholder={t("reviewForm.enterName")}
           required
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-2">Your Review *</label>
+        <label className="block text-sm font-medium mb-2">
+          {t("reviewForm.yourReview")} *
+        </label>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           className="input-shop min-h-[100px]"
-          placeholder="Share your experience with this product..."
+          placeholder={t("reviewForm.shareExperience")}
           required
         />
       </div>
@@ -102,7 +109,7 @@ export function ReviewForm({
         {createReview.isPending ? (
           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
         ) : null}
-        Submit Review
+        {t("reviewForm.submit")}
       </Button>
     </form>
   );

@@ -13,16 +13,16 @@ export function Footer() {
 
   const footerLinks = {
     quickLinks: [
-      { name: "Home", href: "/" },
-      { name: "Menu", href: "/shop" },
+      { name: t("nav.home"), href: "/" },
+      { name: t("nav.menu"), href: "/shop" },
       { name: t("footer.aboutUs") || "About Us", href: "/about" },
       { name: t("nav.contact") || "Contact", href: "/contact" },
     ],
     information: [
       // { name: "Track Your Order", href: "/track-order" },
       { name: t("nav.faq") || "FAQ", href: "/faq" },
-      { name: "Privacy Policy", href: "/privacy" },
-      { name: "Terms & Conditions", href: "/terms" },
+      { name: t("footer.privacyPolicy"), href: "/privacy" },
+      { name: t("footer.termsConditions"), href: "/terms" },
     ],
   };
 
@@ -76,7 +76,7 @@ export function Footer() {
     "2nd Floor, House # 25, Block # H, Road # 11";
 
   return (
-    <footer className="w-full bg-black text-white">
+    <footer className="w-full bg-brand-forest text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {/* Column 1: Logo & Tagline */}
@@ -107,14 +107,14 @@ export function Footer() {
             {/* Column 2: Quick Links */}
             <div>
               <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-                QUICK LINKS
+                {t("footer.quickLinks")}
               </h3>
               <ul className="space-y-3">
                 {footerLinks.quickLinks.map((link) => (
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-white/75 hover:text-[#f5d042] transition-colors"
+                      className="text-sm text-white/75 hover:text-brand-gold transition-colors"
                     >
                       {link.name}
                     </Link>
@@ -126,14 +126,14 @@ export function Footer() {
             {/* Column 3: Information */}
             <div>
               <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-                INFORMATION
+                {t("footer.information")}
               </h3>
               <ul className="space-y-3">
                 {footerLinks.information.map((link) => (
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-white/75 hover:text-[#f5d042] transition-colors"
+                      className="text-sm text-white/75 hover:text-brand-gold transition-colors"
                     >
                       {link.name}
                     </Link>
@@ -147,7 +147,7 @@ export function Footer() {
           <div className="space-y-6">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-                CONTACT
+                {t("footer.contactUs")}
               </h3>
               <ul className="space-y-3 text-sm text-white/75">
                 {storePhone && (
@@ -155,7 +155,7 @@ export function Footer() {
                     <Phone className="h-4 w-4 shrink-0 mt-0.5 text-white" />
                     <a
                       href={`tel:${storePhone}`}
-                      className="hover:text-[#f5d042] transition-colors"
+                      className="hover:text-brand-gold transition-colors"
                     >
                       {storePhone}
                     </a>
@@ -166,7 +166,7 @@ export function Footer() {
                     <Mail className="h-4 w-4 shrink-0 mt-0.5 text-white" />
                     <a
                       href={`mailto:${storeEmail}`}
-                      className="hover:text-[#f5d042] transition-colors break-all"
+                      className="hover:text-brand-gold transition-colors break-all"
                     >
                       {storeEmail}
                     </a>
@@ -175,7 +175,7 @@ export function Footer() {
                 {storeAddress && (
                   <li className="flex items-start gap-2.5">
                     <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-white" />
-                    <span>Address: {storeAddress}</span>
+                    <span>{t("checkout.address")}: {storeAddress}</span>
                   </li>
                 )}
               </ul>
@@ -183,7 +183,7 @@ export function Footer() {
 
             <div>
               <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3.5">
-                FOLLOW US
+                {t("footer.followUs")}
               </h3>
               <div className="flex items-center gap-3">
                 {socialLinks.map((social) => {
@@ -195,7 +195,7 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.name}
-                      className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white hover:border-[#f5d042] hover:text-[#f5d042] transition-colors"
+                      className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white hover:border-brand-gold hover:text-brand-gold transition-colors"
                     >
                       <Icon className="h-4 w-4" />
                     </a>
@@ -208,10 +208,10 @@ export function Footer() {
       </div>
 
       {/* Bottom Copyright Bar */}
-      <div className="bg-[#111111] border-t border-white/10 py-4">
+      <div className="bg-brand-forest-deep border-t border-white/10 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-xs text-white/70">
-            Copyright &copy; {new Date().getFullYear()}. All rights reserved.{" "}
+            Copyright &copy; {new Date().getFullYear()}. {t("footer.allRightsReserved")}.{" "}
             {storeName}.
           </p>
         </div>

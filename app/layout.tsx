@@ -4,12 +4,12 @@ import { createClient } from "@/utils/supabase/server";
 import type { Metadata, Viewport } from "next";
 import { unstable_cache } from "next/cache";
 import Script from "next/script";
-import { Inter } from "next/font/google";
+import { Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -178,14 +178,14 @@ function getContrastForeground(hex: string): string {
 }
 
 const defaultSettings = {
-  theme_accent_color: "#e85a4f",
-  brand_primary: "#1a1a2e",
-  brand_secondary: "#f0f0f0",
-  brand_accent: "#e85a4f",
-  brand_background: "#faf9f7",
-  brand_foreground: "#1a1a2e",
-  brand_muted: "#6b7280",
-  brand_border: "#e5e7eb",
+  theme_accent_color: "#dfbd78",
+  brand_primary: "#102c24",
+  brand_secondary: "#f4f1e7",
+  brand_accent: "#dfbd78",
+  brand_background: "#fbf8ef",
+  brand_foreground: "#102c24",
+  brand_muted: "#65756a",
+  brand_border: "#e7dfcd",
   brand_card: "#ffffff",
   brand_radius: "0.5",
 };
@@ -305,7 +305,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${sora.variable} h-full antialiased`}
+      className={`${poppins.variable} ${sora.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

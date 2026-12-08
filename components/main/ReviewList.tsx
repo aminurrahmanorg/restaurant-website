@@ -2,22 +2,24 @@
 import { ProductReview } from "@/hooks/useProductReviews";
 import { cn } from "@/lib/utils";
 import { Star } from "lucide-react";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 interface ReviewListProps {
   reviews: ProductReview[];
 }
 
 export function ReviewList({ reviews }: ReviewListProps) {
+  const { t, activeLanguage } = useSiteSettings();
   if (reviews.length === 0) {
     return (
       <p className="text-center text-muted-foreground py-8">
-        No reviews yet. Be the first to review this product!
+        {t("reviewList.noReviews")} {t("reviewList.beFirst")}
       </p>
     );
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
+    return new Date(dateStr).toLocaleDateString(activeLanguage === "ar" ? "ar-SA" : "en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -37,7 +39,7 @@ export function ReviewList({ reviews }: ReviewListProps) {
                 <span className="font-medium">{review.name}</span>
                 {review.verified_purchase && (
                   <span className="text-xs bg-accent/10 text-accent px-2 py-0.5 rounded-full">
-                    Verified Purchase
+                    {t("reviewList.verifiedPurchase")}
                   </span>
                 )}
               </div>

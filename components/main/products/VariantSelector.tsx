@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Check, Ruler, Edit2, Tag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FabricPricingGuide } from "./FabricPricingGuide";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 interface VariantSelectorProps {
   variants: ProductVariant[];
@@ -51,6 +52,7 @@ export function VariantSelector({
   selectedFabric,
   onFabricSelect,
 }: VariantSelectorProps) {
+  const { t } = useSiteSettings();
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [showSizeSelector, setShowSizeSelector] = useState(false);
   const [showPricingGuide, setShowPricingGuide] = useState(false);
@@ -206,7 +208,7 @@ export function VariantSelector({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <label className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <span>Fabric Type (ফ্যাব্রিক):</span>
+              <span>{t("product.fabricType")}</span>
             </label>
 
             <button
@@ -215,7 +217,7 @@ export function VariantSelector({
               className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Tag className="h-3.5 w-3.5" />
-              <span>Pricing Guide</span>
+              <span>{t("product.pricingGuide")}</span>
             </button>
           </div>
 
@@ -229,7 +231,7 @@ export function VariantSelector({
                   handleLocalChange(e.target.value, localSleeve);
                 }}
               >
-                <option value="" disabled>Select Fabric</option>
+                <option value="" disabled>{t("product.selectFabric")}</option>
                 {fabricOptions.map((fabric) => (
                   <option key={fabric.id} value={fabric.name}>
                     {fabric.name}
@@ -260,7 +262,7 @@ export function VariantSelector({
                           : "border-border/50 bg-card text-foreground hover:border-accent/40 hover:bg-secondary/30"
                       )}
                     >
-                      <span>{sleeve}</span>
+                      <span>{t(sleeve === "Short Sleeve" ? "product.shortSleeve" : "product.longSleeve")}</span>
                       {isSelected && <Check className="h-3.5 w-3.5 text-accent stroke-[3]" />}
                     </button>
                   );
@@ -276,7 +278,7 @@ export function VariantSelector({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <label className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <span>Size & Quantity:</span>
+              <span>{t("product.sizeQuantity")}</span>
             </label>
 
             <button
@@ -285,7 +287,7 @@ export function VariantSelector({
               className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Ruler className="h-3.5 w-3.5" />
-              <span>Size Guide</span>
+              <span>{t("product.sizeGuide")}</span>
             </button>
           </div>
 
@@ -301,7 +303,7 @@ export function VariantSelector({
                   <div className="flex flex-col items-center gap-0.5 mb-2.5">
                     <span className={cn("font-black text-sm uppercase", currentQty > 0 ? "text-accent" : "text-foreground")}>{size}</span>
                     {!isAvailable && (
-                      <span className="text-[10px] text-muted-foreground font-medium">Out of Stock</span>
+                      <span className="text-[10px] text-muted-foreground font-medium">{t("product.outOfStock")}</span>
                     )}
                   </div>
                   
@@ -339,7 +341,7 @@ export function VariantSelector({
       {visibleColors.length > 0 && (
         <div className="space-y-2.5">
           <label className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-            <span>Color:</span>
+            <span>{t("product.color")}:</span>
             {selectedColor && (
               <span className="text-accent font-extrabold normal-case bg-accent/10 px-2 py-0.5 rounded-md text-xs">
                 {selectedColor}
@@ -394,13 +396,13 @@ export function VariantSelector({
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
                 <Ruler className="h-5 w-5 text-accent" />
-                <h3 className="font-extrabold text-base text-foreground">Standard Size Guide</h3>
+                <h3 className="font-extrabold text-base text-foreground">{t("product.standardSizeGuide")}</h3>
               </div>
               <button
                 onClick={() => setShowSizeGuide(false)}
                 className="text-xs font-bold text-muted-foreground hover:text-foreground cursor-pointer px-2 py-1 rounded-lg bg-secondary"
               >
-                ✕ Close
+                ✕ {t("common.close")}
               </button>
             </div>
 
@@ -408,9 +410,9 @@ export function VariantSelector({
               <table className="w-full text-center">
                 <thead>
                   <tr className="bg-accent/10 text-accent font-bold border-b border-border/60">
-                    <th className="py-2.5 px-3">Size</th>
-                    <th className="py-2.5 px-3">Chest (in)</th>
-                    <th className="py-2.5 px-3">Length (in)</th>
+                    <th className="py-2.5 px-3">{t("product.size")}</th>
+                    <th className="py-2.5 px-3">{t("product.chestInches")}</th>
+                    <th className="py-2.5 px-3">{t("product.lengthInches")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -439,7 +441,7 @@ export function VariantSelector({
             </div>
 
             <p className="text-[11px] text-muted-foreground text-center italic">
-              Measurements are in inches. Standard regular fit.
+              {t("product.measurementNote")}
             </p>
           </div>
         </div>

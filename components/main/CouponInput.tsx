@@ -50,7 +50,7 @@ export function CouponInput({
           <button
             onClick={onRemove}
             className="text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Remove coupon"
+            aria-label={t("checkout.removeCoupon")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -70,11 +70,11 @@ export function CouponInput({
           <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="text"
-            placeholder={t("checkout.couponPlaceholder") || "Enter coupon code"}
+            placeholder={t("checkout.couponPlaceholder")}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && handleApply()}
-            className="pl-9"
+            className="pl-9 rtl:pl-3 rtl:pr-9"
           />
         </div>
         <Button
@@ -86,13 +86,13 @@ export function CouponInput({
           {validateCoupon.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            t("checkout.apply") || "Apply"
+            t("checkout.apply")
           )}
         </Button>
       </div>
       {validateCoupon.isError && (
         <p className="text-sm text-destructive">
-          {(validateCoupon.error as Error)?.message || "Invalid coupon"}
+          {t("checkout.invalidCoupon")}
         </p>
       )}
     </div>

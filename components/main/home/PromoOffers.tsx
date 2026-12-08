@@ -15,7 +15,7 @@ export function PromoOffers() {
       subtitle: "Good Taste",
       link: "/shop",
       image: "/placeholder.svg",
-      bgcolor: "#fef9c3",
+      bgcolor: "#f0dca8",
     },
     {
       badge: "Weekend Discount",
@@ -23,7 +23,7 @@ export function PromoOffers() {
       subtitle: "Banana Chips",
       link: "/shop",
       image: "/placeholder.svg",
-      bgcolor: "#e2f1e4",
+      bgcolor: "#e3ebe3",
     },
     {
       badge: "Weekend Discount",
@@ -31,12 +31,12 @@ export function PromoOffers() {
       subtitle: "Flavors Awesome",
       link: "/shop",
       image: "/placeholder.svg",
-      bgcolor: "#e2e8f0",
+      bgcolor: "#f4f1e7",
     },
   ];
 
   // Colors array for the cards (used as fallback when image is missing)
-  const bgColors = ["#fef9c3", "#e2f1e4", "#e2e8f0"];
+  const bgColors = ["#f0dca8", "#e3ebe3", "#f4f1e7"];
 
   if (isLoading) {
     return (
@@ -106,7 +106,7 @@ export function PromoOffers() {
                 <div className="flex flex-col items-start">
                   {/* Badge */}
                   {card.badge && (
-                    <span className="bg-[#007a3d] text-white text-[9px] font-bold uppercase px-2.5 py-1 rounded tracking-wide mb-3 select-none">
+                    <span className="bg-brand-forest text-brand-gold-light text-[9px] font-bold uppercase px-2.5 py-1 rounded tracking-wide mb-3 select-none">
                       {card.badge}
                     </span>
                   )}
@@ -115,7 +115,7 @@ export function PromoOffers() {
                     {card.title}
                   </h3>
                   {/* Subtitle */}
-                  <p className="text-xs md:text-sm font-bold text-green-300 line-clamp-1">
+                  <p className="text-xs md:text-sm font-bold text-brand-gold-light line-clamp-1">
                     {card.subtitle}
                   </p>
                 </div>
@@ -125,7 +125,7 @@ export function PromoOffers() {
                   href={card.link}
                   className="flex items-center gap-2 font-extrabold text-xs md:text-sm text-white hover:opacity-80 transition-opacity mt-auto pt-4"
                 >
-                  <span className="w-5.5 h-5.5 rounded-full bg-[#007a3d] text-white flex items-center justify-center text-xs font-black select-none leading-none shrink-0">
+                  <span className="w-5.5 h-5.5 rounded-full bg-brand-gold text-brand-forest flex items-center justify-center text-xs font-black select-none leading-none shrink-0">
                     +
                   </span>
                   <span>Shop Now</span>

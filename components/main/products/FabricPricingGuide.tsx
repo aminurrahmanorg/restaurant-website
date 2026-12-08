@@ -3,6 +3,7 @@
 import { Tag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 interface FabricPrice {
   id: string;
@@ -12,6 +13,7 @@ interface FabricPrice {
 }
 
 export function FabricPricingGuide({ onClose }: { onClose: () => void }) {
+  const { t } = useSiteSettings();
   const [prices, setPrices] = useState<FabricPrice[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
@@ -39,14 +41,14 @@ export function FabricPricingGuide({ onClose }: { onClose: () => void }) {
           <div className="flex items-center gap-2">
             <Tag className="h-5 w-5 text-accent" />
             <h3 className="font-extrabold text-lg text-foreground">
-              Custom Jersey Pricing Guide
+              {t("product.customJerseyPricingGuide")}
             </h3>
           </div>
           <button
             onClick={onClose}
             className="text-xs font-bold text-muted-foreground hover:text-foreground cursor-pointer px-3 py-1.5 rounded-lg bg-secondary transition-colors"
           >
-            ✕ Close
+            ✕ {t("common.close")}
           </button>
         </div>
 
@@ -54,12 +56,12 @@ export function FabricPricingGuide({ onClose }: { onClose: () => void }) {
           <table className="w-full text-sm text-left">
             <thead className="sticky top-0 bg-secondary/90 backdrop-blur border-b border-border/60 z-10">
               <tr className="text-muted-foreground">
-                <th className="py-3 px-4 font-bold">Fabric Type</th>
+                <th className="py-3 px-4 font-bold">{t("product.fabricType")}</th>
                 <th className="py-3 px-4 font-bold text-right">
-                  Short Sleeve (৳)
+                  {t("product.shortSleeve")} (৳)
                 </th>
                 <th className="py-3 px-4 font-bold text-right">
-                  Long Sleeve (৳)
+                  {t("product.longSleeve")} (৳)
                 </th>
               </tr>
             </thead>
@@ -67,13 +69,13 @@ export function FabricPricingGuide({ onClose }: { onClose: () => void }) {
               {loading ? (
                 <tr>
                   <td colSpan={3} className="py-8 text-center text-muted-foreground">
-                    Loading pricing data...
+                    {t("product.loadingPricing")}
                   </td>
                 </tr>
               ) : prices.length === 0 ? (
                 <tr>
                   <td colSpan={3} className="py-8 text-center text-muted-foreground">
-                    No pricing guide available.
+                    {t("product.noPricingGuide")}
                   </td>
                 </tr>
               ) : (
@@ -99,7 +101,7 @@ export function FabricPricingGuide({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="text-[11px] text-muted-foreground text-center italic mt-4">
-          Note: These base prices apply to custom jerseys based on fabric quality.
+          {t("product.basePricesNote")}
         </p>
       </div>
     </div>

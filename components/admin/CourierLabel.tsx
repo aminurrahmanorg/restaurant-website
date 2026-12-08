@@ -42,7 +42,6 @@ export const CourierLabel = forwardRef<HTMLDivElement, CourierLabelProps>(
         style={{
           width: "4in",
           minHeight: "6in",
-          fontFamily: "Arial, sans-serif",
         }}
       >
         {/* Header with Provider */}

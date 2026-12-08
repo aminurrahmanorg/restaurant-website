@@ -45,18 +45,18 @@ const TIME_SLOTS = [
 ];
 
 const GUEST_OPTIONS = [
-  "1 Guest",
-  "2 Guests",
-  "3–4 Guests",
-  "5–6 Guests",
-  "7+ Guests",
+  { value: "1 Guest", translationKey: "checkout.oneGuest" },
+  { value: "2 Guests", translationKey: "checkout.twoGuests" },
+  { value: "3–4 Guests", translationKey: "checkout.threeToFourGuests" },
+  { value: "5–6 Guests", translationKey: "checkout.fiveToSixGuests" },
+  { value: "7+ Guests", translationKey: "checkout.sevenPlusGuests" },
 ];
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart, updateQuantity, removeItem } = useCart();
   const { user } = useAuth();
-  const { formatCurrency, settings } = useSiteSettings();
+  const { formatCurrency, settings, t } = useSiteSettings();
   const createOrder = useCreateOrder();
   const incrementCouponUsage = useIncrementCouponUsage();
   const { data: shippingMethods = [], isLoading: isLoadingMethods } =
@@ -81,7 +81,7 @@ export default function CheckoutPage() {
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
-    address: "Dine-in / Cafe Table Reservation",
+    address: "",
     shippingMethodId: "",
     paymentMethodId: "",
   });
@@ -133,10 +133,15 @@ export default function CheckoutPage() {
   const requiresTrxId = selectedPayment?.require_transaction_id || false;
 
   const bookingSummary = [
-    `Date: ${bookingDate}`,
-    `Time: ${bookingTime}`,
-    `Guests: ${guestCount}`,
-    specialNote.trim() ? `Note: ${specialNote.trim()}` : null,
+    `${t("checkout.dateLabel")}: ${bookingDate}`,
+    `${t("checkout.timeLabel")}: ${bookingTime}`,
+    `${t("checkout.guestsLabel")}: ${t(
+      GUEST_OPTIONS.find((option) => option.value === guestCount)?.translationKey ||
+        "checkout.twoGuests",
+    )}`,
+    specialNote.trim()
+      ? `${t("checkout.noteLabel")}: ${specialNote.trim()}`
+      : null,
   ]
     .filter(Boolean)
     .join(" | ");
@@ -146,7 +151,7 @@ export default function CheckoutPage() {
       customer_name: formData.fullName,
       phone: formData.phone,
       email: "",
-      address: formData.address || "Dine-in / Cafe Table Reservation",
+      address: formData.address || t("checkout.dineInReservation"),
       city: "",
       country: settings.default_country_name,
       notes: bookingSummary,
@@ -171,6 +176,7 @@ export default function CheckoutPage() {
       total,
       settings.currency_code,
       settings.default_country_name,
+      t,
     ]
   );
 
@@ -194,17 +200,17 @@ export default function CheckoutPage() {
     e.preventDefault();
 
     if (!formData.fullName.trim() || !formData.phone.trim()) {
-      toast.error("Please enter your name and phone number.");
+      toast.error(t("checkout.invalidNamePhone"));
       return;
     }
 
     if (items.length === 0) {
-      toast.error("Your coffee order list is empty.");
+      toast.error(t("checkout.emptyCoffeeOrder"));
       return;
     }
 
     if (requiresTrxId && !transactionId.trim()) {
-      toast.error("Transaction ID is required for this payment method.");
+      toast.error(t("checkout.transactionIdRequired"));
       return;
     }
 
@@ -229,9 +235,9 @@ export default function CheckoutPage() {
           customer_phone: formData.phone.trim(),
           customer_email: null,
           shipping_address:
-            formData.address.trim() || "Dine-in / Cafe Table Reservation",
+            formData.address.trim() || t("checkout.dineInReservation"),
           shipping_city: "-",
-          shipping_method: selectedShipping?.name || "Table Order",
+          shipping_method: selectedShipping?.name || t("checkout.tableBookingOrder"),
           shipping_cost: shippingCost,
           payment_method: selectedPayment?.code || "cod",
           subtotal,
@@ -239,7 +245,7 @@ export default function CheckoutPage() {
           status: "pending",
           notes: bookingSummary,
           payment_method_id: selectedPayment?.id || null,
-          payment_method_name: selectedPayment?.name || "Pay at Cafe / Cash",
+          payment_method_name: selectedPayment?.name || t("checkout.paymentMethod"),
           payment_status: hasPartial ? "partial_paid" : "unpaid",
           paid_amount: advanceAmount,
           due_amount: dueOnDelivery,
@@ -284,23 +290,22 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[80vh] bg-[#fdfcfb] pt-28 pb-16 flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-3xl border border-[#2c1810]/10 p-8 sm:p-10 text-center shadow-[0_14px_40px_rgba(44,24,16,0.06)]">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+      <div className="min-h-[80vh] bg-brand-cream pt-28 pb-16 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-brand-forest/10 p-8 sm:p-10 text-center shadow-[0_14px_40px_rgba(16,44,36,0.06)]">
+          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand-cream text-brand-forest flex items-center justify-center">
             <Coffee className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-bold text-[#2c1810] mb-2">
-            No Coffee Selected Yet
+          <h1 className="text-2xl font-bold text-brand-forest mb-2">
+            {t("checkout.noCoffeeSelected")}
           </h1>
-          <p className="text-sm text-[#5c473e]/80 mb-7 leading-relaxed">
-            Browse our handcrafted espresso, lattes, and cafe treats to start
-            your table order.
+          <p className="text-sm text-brand-muted/80 mb-7 leading-relaxed">
+            {t("checkout.browseCoffeeDescription")}
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-8 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest hover:bg-brand-forest-soft text-brand-gold px-8 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md"
           >
-            <span>Explore Our Menu</span>
+            <span>{t("checkout.exploreMenu")}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -309,34 +314,33 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fdfcfb] text-[#2c1810] pb-24">
+    <div className="min-h-screen bg-brand-cream text-brand-forest pb-24">
       {/* Cream Header Banner */}
-      <section className="w-full bg-[#FFF9E8] border-b border-[#2c1810]/10 pt-28 pb-10 md:pt-32 md:pb-12">
+      <section className="w-full bg-brand-cream border-b border-brand-forest/10 pt-28 pb-10 md:pt-32 md:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-1.5 text-xs text-[#5c473e]/75 mb-3">
+          <nav className="flex items-center gap-1.5 text-xs text-brand-muted/75 mb-3">
             <Link
               href="/"
-              className="hover:text-[#2c1810] flex items-center gap-1 transition-colors"
+              className="hover:text-brand-forest flex items-center gap-1 transition-colors"
             >
               <Home className="h-3.5 w-3.5" />
-              <span>Home</span>
+              <span>{t("nav.home")}</span>
             </Link>
             <ChevronRight className="h-3 w-3" />
-            <Link href="/shop" className="hover:text-[#2c1810] transition-colors">
-              Menu
+            <Link href="/shop" className="hover:text-brand-forest transition-colors">
+              {t("coffee.menu.title")}
             </Link>
             <ChevronRight className="h-3 w-3" />
-            <span className="text-[#2c1810] font-semibold">
-              Table Booking &amp; Order
+            <span className="text-brand-forest font-semibold">
+              {t("checkout.tableBookingOrder")}
             </span>
           </nav>
 
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2c1810] tracking-tight">
-            Reserve &amp; Order Your Coffee
+          <h1 className="text-3xl sm:text-4xl font-bold text-brand-forest tracking-tight">
+            {t("checkout.reserveAndOrder")}
           </h1>
-          <p className="text-xs sm:text-sm text-[#5c473e]/80 mt-1.5">
-            Choose your arrival time, number of guests, and coffee quantities—we&apos;ll
-            have everything freshly brewed for you.
+          <p className="text-xs sm:text-sm text-brand-muted/80 mt-1.5">
+            {t("checkout.checkoutDescription")}
           </p>
         </div>
       </section>
@@ -347,17 +351,17 @@ export default function CheckoutPage() {
             {/* Left Column: Booking & Guest Details */}
             <div className="lg:col-span-7 space-y-6">
               {/* Step 1: Table Booking Time & Guests */}
-              <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(44,24,16,0.04)] space-y-6">
+              <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-brand-cream text-brand-forest flex items-center justify-center">
                     <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-[#2c1810]">
-                      Arrival Time &amp; Guests
+                    <h2 className="text-xl font-bold text-brand-forest">
+                      {t("checkout.arrivalTimeGuests")}
                     </h2>
-                    <p className="text-xs text-[#5c473e]/75">
-                      Let us know when you&apos;re coming and how many people.
+                    <p className="text-xs text-brand-muted/75">
+                      {t("checkout.arrivalInstruction")}
                     </p>
                   </div>
                 </div>
@@ -365,38 +369,38 @@ export default function CheckoutPage() {
                 {/* Date & Custom Time */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-[#b4831e]" />
-                      <span>Booking Date</span>
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest mb-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-brand-gold-dark" />
+                      <span>{t("checkout.bookingDate")}</span>
                     </label>
                     <input
                       type="date"
                       value={bookingDate}
                       min={new Date().toISOString().split("T")[0]}
                       onChange={(e) => setBookingDate(e.target.value)}
-                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-2.5 text-sm text-[#2c1810] focus:outline-none focus:border-[#2c1810]/50"
+                      className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-2.5 text-sm text-brand-forest focus:outline-none focus:border-brand-forest/50"
                     />
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
-                      <Clock className="h-3.5 w-3.5 text-[#b4831e]" />
-                      <span>Preferred Time</span>
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest mb-1.5">
+                      <Clock className="h-3.5 w-3.5 text-brand-gold-dark" />
+                      <span>{t("checkout.preferredTime")}</span>
                     </label>
                     <input
                       type="text"
                       value={bookingTime}
                       onChange={(e) => setBookingTime(e.target.value)}
-                      placeholder="e.g., 05:30 PM"
-                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-2.5 text-sm text-[#2c1810] focus:outline-none focus:border-[#2c1810]/50"
+                      placeholder={t("checkout.exampleTime")}
+                      className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-2.5 text-sm text-brand-forest focus:outline-none focus:border-brand-forest/50"
                     />
                   </div>
                 </div>
 
                 {/* Quick Time Slots */}
                 <div>
-                  <span className="block text-xs font-semibold text-[#5c473e]/80 mb-2">
-                    Quick Time Slots
+                  <span className="block text-xs font-semibold text-brand-muted/80 mb-2">
+                    {t("checkout.quickTimeSlots")}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {TIME_SLOTS.map((slot) => {
@@ -408,8 +412,8 @@ export default function CheckoutPage() {
                           onClick={() => setBookingTime(slot)}
                           className={`rounded-full px-4 py-1.5 text-xs border transition-all cursor-pointer ${
                             active
-                              ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/60 font-semibold shadow-xs"
-                              : "bg-[#FFF9E8]/60 text-[#5c473e] border-[#2c1810]/15 hover:bg-[#FFF9E8]"
+                              ? "bg-brand-gold text-brand-forest border-brand-forest/60 font-semibold shadow-xs"
+                              : "bg-brand-cream/60 text-brand-muted border-brand-forest/15 hover:bg-brand-cream"
                           }`}
                         >
                           {slot}
@@ -421,25 +425,25 @@ export default function CheckoutPage() {
 
                 {/* Number of Guests */}
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-2">
-                    <Users className="h-3.5 w-3.5 text-[#b4831e]" />
-                    <span>Number of Guests</span>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest mb-2">
+                    <Users className="h-3.5 w-3.5 text-brand-gold-dark" />
+                    <span>{t("checkout.numberOfGuests")}</span>
                   </label>
                   <div className="flex flex-wrap gap-2">
-                    {GUEST_OPTIONS.map((opt) => {
-                      const active = guestCount === opt;
+                    {GUEST_OPTIONS.map((option) => {
+                      const active = guestCount === option.value;
                       return (
                         <button
-                          key={opt}
+                          key={option.value}
                           type="button"
-                          onClick={() => setGuestCount(opt)}
+                          onClick={() => setGuestCount(option.value)}
                           className={`rounded-full px-4 py-2 text-xs border transition-all cursor-pointer ${
                             active
-                              ? "bg-[#2c1810] text-[#f5d042] border-[#2c1810] font-semibold shadow-xs"
-                              : "bg-white text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40"
+                              ? "bg-brand-forest text-brand-gold border-brand-forest font-semibold shadow-xs"
+                              : "bg-white text-brand-forest/80 border-brand-forest/15 hover:border-brand-forest/40"
                           }`}
                         >
-                          {opt}
+                          {t(option.translationKey)}
                         </button>
                       );
                     })}
@@ -448,25 +452,25 @@ export default function CheckoutPage() {
               </div>
 
               {/* Step 2: Guest Contact & Table / Delivery Preference */}
-              <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(44,24,16,0.04)] space-y-5">
+              <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-brand-cream text-brand-forest flex items-center justify-center">
                     <User className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-[#2c1810]">
-                      Your Details
+                    <h2 className="text-xl font-bold text-brand-forest">
+                      {t("checkout.yourDetails")}
                     </h2>
-                    <p className="text-xs text-[#5c473e]/75">
-                      We&apos;ll confirm your booking and coffee order via phone.
+                    <p className="text-xs text-brand-muted/75">
+                      {t("checkout.detailsInstruction")}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#2c1810] mb-1.5">
-                      Full Name <span className="text-[#b4831e]">*</span>
+                    <label className="block text-xs font-bold text-brand-forest mb-1.5">
+                      {t("checkout.fullName")} <span className="text-brand-gold-dark">*</span>
                     </label>
                     <input
                       type="text"
@@ -475,16 +479,16 @@ export default function CheckoutPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, fullName: e.target.value })
                       }
-                      placeholder="Your full name"
-                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50"
+                      placeholder={t("checkout.fullName")}
+                      className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50"
                     />
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
-                      <Phone className="h-3.5 w-3.5 text-[#b4831e]" />
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest mb-1.5">
+                      <Phone className="h-3.5 w-3.5 text-brand-gold-dark" />
                       <span>
-                        Phone Number <span className="text-[#b4831e]">*</span>
+                        {t("checkout.phone")} <span className="text-brand-gold-dark">*</span>
                       </span>
                     </label>
                     <input
@@ -494,16 +498,16 @@ export default function CheckoutPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      placeholder="+880 1XXX-XXXXXX"
-                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50"
+                      placeholder="+966 5X XXX XXXX"
+                      className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#b4831e]" />
-                    <span>Table / Delivery Preference</span>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest mb-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-brand-gold-dark" />
+                    <span>{t("checkout.tableDeliveryPreference")}</span>
                   </label>
                   <input
                     type="text"
@@ -511,38 +515,38 @@ export default function CheckoutPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    placeholder="Dine-in Table / Takeaway / Delivery Address"
-                    className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50"
+                    placeholder={t("checkout.tableDeliveryPlaceholder")}
+                    className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#2c1810] mb-1.5">
-                    Special Request (Optional)
+                  <label className="block text-xs font-bold text-brand-forest mb-1.5">
+                    {t("checkout.specialRequest")}
                   </label>
                   <textarea
                     rows={2}
                     value={specialNote}
                     onChange={(e) => setSpecialNote(e.target.value)}
-                    placeholder="Window seat, extra shot, less sugar, oat milk..."
-                    className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-2.5 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50 resize-none"
+                    placeholder={t("checkout.specialRequestPlaceholder")}
+                    className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-2.5 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50 resize-none"
                   />
                 </div>
               </div>
 
               {/* Step 3: Payment & Service Method */}
               {!isLoadingPayments && paymentMethods.length > 0 && (
-                <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(44,24,16,0.04)] space-y-5">
+                <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-brand-cream text-brand-forest flex items-center justify-center">
                       <CreditCard className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-[#2c1810]">
+                      <h2 className="text-xl font-bold text-brand-forest">
                         Payment Method
                       </h2>
-                      <p className="text-xs text-[#5c473e]/75">
-                        Pay at the cafe or choose an online option.
+                      <p className="text-xs text-brand-muted/75">
+                        {t("checkout.paymentInstruction")}
                       </p>
                     </div>
                   </div>
@@ -563,14 +567,14 @@ export default function CheckoutPage() {
                             }
                             className={`rounded-full px-4 py-2 text-xs border transition-all cursor-pointer ${
                               active
-                                ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/60 font-semibold"
-                                : "bg-[#fdfcfb] text-[#5c473e] border-[#2c1810]/15 hover:bg-[#FFF9E8]"
+                                ? "bg-brand-gold text-brand-forest border-brand-forest/60 font-semibold"
+                                : "bg-brand-cream text-brand-muted border-brand-forest/15 hover:bg-brand-cream"
                             }`}
                           >
                             {method.name}
                             {method.base_rate > 0
                               ? ` (+${formatCurrency(method.base_rate)})`
-                              : " (Free)"}
+                              : ` (${t("checkout.free")})`}
                           </button>
                         );
                       })}
@@ -592,15 +596,15 @@ export default function CheckoutPage() {
                           }
                           className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${
                             active
-                              ? "border-[#2c1810] bg-[#FFF9E8] shadow-xs"
-                              : "border-[#2c1810]/15 bg-[#fdfcfb] hover:border-[#2c1810]/40"
+                              ? "border-brand-forest bg-brand-cream shadow-xs"
+                              : "border-brand-forest/15 bg-brand-cream hover:border-brand-forest/40"
                           }`}
                         >
-                          <p className="text-sm font-bold text-[#2c1810]">
+                          <p className="text-sm font-bold text-brand-forest">
                             {method.name}
                           </p>
                           {method.instructions && (
-                            <p className="text-xs text-[#5c473e]/80 mt-1 line-clamp-2">
+                            <p className="text-xs text-brand-muted/80 mt-1 line-clamp-2">
                               {method.instructions}
                             </p>
                           )}
@@ -611,16 +615,16 @@ export default function CheckoutPage() {
 
                   {requiresTrxId && (
                     <div>
-                      <label className="block text-xs font-bold text-[#2c1810] mb-1.5">
-                        Transaction ID <span className="text-[#b4831e]">*</span>
+                      <label className="block text-xs font-bold text-brand-forest mb-1.5">
+                        {t("checkout.transactionId")} <span className="text-brand-gold-dark">*</span>
                       </label>
                       <input
                         type="text"
                         required
                         value={transactionId}
                         onChange={(e) => setTransactionId(e.target.value)}
-                        placeholder="Enter payment transaction ID"
-                        className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] focus:outline-none focus:border-[#2c1810]/50"
+                        placeholder={t("checkout.transactionIdPlaceholder")}
+                        className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest focus:outline-none focus:border-brand-forest/50"
                       />
                     </div>
                   )}
@@ -630,16 +634,16 @@ export default function CheckoutPage() {
 
             {/* Right Column: Coffee Order Summary */}
             <div className="lg:col-span-5 lg:sticky lg:top-28">
-              <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-7 shadow-[0_12px_36px_rgba(44,24,16,0.06)] space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-[#2c1810]/10">
-                  <h2 className="text-xl font-bold text-[#2c1810]">
-                    Your Coffee Order
+              <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-7 shadow-[0_12px_36px_rgba(16,44,36,0.06)] space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-brand-forest/10">
+                  <h2 className="text-xl font-bold text-brand-forest">
+                    {t("checkout.yourCoffeeOrder")}
                   </h2>
                   <Link
                     href="/shop"
-                    className="text-xs font-semibold text-[#b4831e] hover:underline"
+                    className="text-xs font-semibold text-brand-gold-dark hover:underline"
                   >
-                    + Add More Coffee
+                    {t("checkout.addMoreCoffee")}
                   </Link>
                 </div>
 
@@ -650,34 +654,34 @@ export default function CheckoutPage() {
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center gap-3.5 pb-3.5 border-b border-[#2c1810]/8 last:border-0 last:pb-0"
+                        className="flex items-center gap-3.5 pb-3.5 border-b border-brand-forest/8 last:border-0 last:pb-0"
                       >
                         <img
                           src={item.image || "/placeholder.png"}
                           alt={item.name}
-                          className="w-16 h-16 rounded-xl object-cover bg-[#f4f1ea] shrink-0"
+                          className="w-16 h-16 rounded-xl object-cover bg-brand-cream-soft shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-[#2c1810] truncate">
+                          <p className="text-sm font-bold text-brand-forest truncate">
                             {item.name}
                           </p>
-                          <p className="text-xs text-[#b4831e] font-semibold mt-0.5">
-                            {formatCurrency(unitPrice)} each
+                          <p className="text-xs text-brand-gold-dark font-semibold mt-0.5">
+                            {formatCurrency(unitPrice)} {t("checkout.each")}
                           </p>
 
                           <div className="flex items-center gap-2 mt-2">
-                            <div className="inline-flex items-center rounded-full border border-[#2c1810]/15 bg-[#fdfcfb]">
+                            <div className="inline-flex items-center rounded-full border border-brand-forest/15 bg-brand-cream">
                               <button
                                 type="button"
                                 onClick={() =>
                                   updateQuantity(item.id, item.quantity - 1)
                                 }
-                                aria-label="Decrease coffee quantity"
-                                className="w-6 h-6 flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] rounded-full cursor-pointer"
+                                aria-label={t("checkout.decreaseCoffeeQuantity")}
+                                className="w-6 h-6 flex items-center justify-center text-brand-forest hover:bg-brand-cream rounded-full cursor-pointer"
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <span className="w-7 text-center text-xs font-bold text-[#2c1810]">
+                              <span className="w-7 text-center text-xs font-bold text-brand-forest">
                                 {item.quantity}
                               </span>
                               <button
@@ -685,8 +689,8 @@ export default function CheckoutPage() {
                                 onClick={() =>
                                   updateQuantity(item.id, item.quantity + 1)
                                 }
-                                aria-label="Increase coffee quantity"
-                                className="w-6 h-6 flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] rounded-full cursor-pointer"
+                                aria-label={t("checkout.increaseCoffeeQuantity")}
+                                className="w-6 h-6 flex items-center justify-center text-brand-forest hover:bg-brand-cream rounded-full cursor-pointer"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
@@ -695,8 +699,8 @@ export default function CheckoutPage() {
                             <button
                               type="button"
                               onClick={() => removeItem(item.id)}
-                              aria-label="Remove item"
-                              className="text-[#5c473e]/50 hover:text-destructive transition-colors cursor-pointer"
+                              aria-label={t("cart.removeItem")}
+                              className="text-brand-muted/50 hover:text-destructive transition-colors cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -704,7 +708,7 @@ export default function CheckoutPage() {
                         </div>
 
                         <div className="text-right shrink-0">
-                          <span className="text-sm font-bold text-[#2c1810]">
+                          <span className="text-sm font-bold text-brand-forest">
                             {formatCurrency(unitPrice * item.quantity)}
                           </span>
                         </div>
@@ -714,12 +718,16 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Booking Summary Pill */}
-                <div className="rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10 p-3.5 text-xs text-[#2c1810] space-y-1">
-                  <p className="font-bold text-[#b4831e] uppercase tracking-wider text-[10px]">
-                    Table Booking Summary
+                <div className="rounded-2xl bg-brand-cream border border-brand-forest/10 p-3.5 text-xs text-brand-forest space-y-1">
+                  <p className="font-bold text-brand-gold-dark uppercase tracking-wider text-[10px]">
+                    {t("checkout.tableBookingSummary")}
                   </p>
                   <p className="font-medium">
-                    {bookingDate} &bull; {bookingTime} &bull; {guestCount}
+                    {bookingDate} &bull; {bookingTime} &bull;{" "}
+                    {t(
+                      GUEST_OPTIONS.find((option) => option.value === guestCount)
+                        ?.translationKey || "checkout.twoGuests",
+                    )}
                   </p>
                 </div>
 
@@ -739,27 +747,27 @@ export default function CheckoutPage() {
                 />
 
                 {/* Totals */}
-                <div className="space-y-2 pt-3 border-t border-[#2c1810]/10 text-sm">
-                  <div className="flex justify-between text-[#5c473e]">
-                    <span>Subtotal</span>
-                    <span className="font-semibold text-[#2c1810]">
+                <div className="space-y-2 pt-3 border-t border-brand-forest/10 text-sm">
+                  <div className="flex justify-between text-brand-muted">
+                    <span>{t("cart.subtotal")}</span>
+                    <span className="font-semibold text-brand-forest">
                       {formatCurrency(subtotal)}
                     </span>
                   </div>
                   {discountAmount > 0 && (
                     <div className="flex justify-between text-emerald-700">
-                      <span>Coupon Discount</span>
+                      <span>{t("checkout.couponDiscount")}</span>
                       <span>-{formatCurrency(discountAmount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[#5c473e]">
-                    <span>Service / Delivery</span>
-                    <span className="font-semibold text-[#2c1810]">
-                      {shippingCost > 0 ? formatCurrency(shippingCost) : "Free"}
+                  <div className="flex justify-between text-brand-muted">
+                    <span>{t("checkout.serviceDelivery")}</span>
+                    <span className="font-semibold text-brand-forest">
+                      {shippingCost > 0 ? formatCurrency(shippingCost) : t("checkout.free")}
                     </span>
                   </div>
-                  <div className="flex justify-between text-lg font-bold text-[#2c1810] pt-2 border-t border-[#2c1810]/10">
-                    <span>Total</span>
+                  <div className="flex justify-between text-lg font-bold text-brand-forest pt-2 border-t border-brand-forest/10">
+                    <span>{t("cart.total")}</span>
                     <span>{formatCurrency(total)}</span>
                   </div>
                 </div>
@@ -768,19 +776,19 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={createOrder.isPending}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-6 py-4 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 disabled:opacity-60 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest hover:bg-brand-forest-soft text-brand-gold px-6 py-4 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 disabled:opacity-60 cursor-pointer"
                 >
                   <span>
                     {createOrder.isPending
-                      ? "Confirming Order..."
-                      : "Confirm Booking & Order"}
+                      ? t("checkout.confirmingOrder")
+                      : t("checkout.confirmBookingAndOrder")}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
-                <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#5c473e]/70">
+                <p className="flex items-center justify-center gap-1.5 text-[11px] text-brand-muted/70">
                   <Lock className="h-3 w-3" />
-                  <span>Instant confirmation &bull; Freshly prepared</span>
+                  <span>{t("checkout.secureConfirmation")}</span>
                 </p>
               </div>
             </div>

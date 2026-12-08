@@ -30,7 +30,7 @@ export function ShopStoryBanner() {
   if (!bannerData) return null;
 
   return (
-    <section className="relative w-full min-h-[380px] sm:min-h-[420px] md:min-h-[480px] flex items-center justify-center overflow-hidden bg-black mb-12 md:mb-16">
+    <section className="relative mb-12 flex min-h-[380px] w-full items-center justify-center overflow-hidden bg-brand-forest-deep sm:min-h-[420px] md:mb-16 md:min-h-[480px]">
       {/* Background Shop Image */}
       <img
         src={bannerData.image}
@@ -40,7 +40,7 @@ export function ShopStoryBanner() {
       />
 
       {/* Dark Overlay for Readability */}
-      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute inset-0 bg-brand-forest-deep/65" />
 
       {/* Centered Content */}
       <div className="relative z-10 max-w-3xl mx-auto px-6 py-16 text-center text-white">

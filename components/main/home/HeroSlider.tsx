@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useSliderSlides } from "@/hooks/useShopData";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
@@ -22,6 +23,8 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   const [isStuck, setIsStuck] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const { lang } = useLanguage();
+  const isArabic = lang === "ar";
 
   const nextSlide = useCallback(() => {
     if (slides.length === 0) return;
@@ -76,13 +79,13 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (isError) {
     return (
-      <section className="relative overflow-hidden bg-secondary h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] w-full rounded-none">
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center p-6">
-          <p className="text-muted-foreground font-medium">
+      <section className="relative flex min-h-[520px] w-full items-center justify-center overflow-hidden bg-[#102c24] px-6 text-center text-white">
+        <div className="flex flex-col items-center gap-4">
+          <p className="font-medium text-white/75">
             Couldn&apos;t load the slider.{" "}
             {error instanceof Error ? error.message : ""}
           </p>
-          <Button className="btn-accent rounded-full" onClick={() => refetch()}>
+          <Button className="rounded-full bg-[#d7b56d] px-6 text-[#102c24] hover:bg-[#e6c982]" onClick={() => refetch()}>
             Retry
           </Button>
         </div>
@@ -92,12 +95,12 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (isLoading || isFetching) {
     return (
-      <section className="w-full">
-        <div className="relative overflow-hidden w-full h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] bg-secondary animate-pulse">
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-accent" />
+      <section className="w-full bg-[#102c24]">
+        <div className="relative h-[620px] w-full animate-pulse overflow-hidden bg-gradient-to-br from-[#163c30] via-[#102c24] to-[#081b17] sm:h-[680px] lg:h-[740px]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#d7b56d]/30 border-t-[#d7b56d]" />
             {isStuck && (
-              <Button className="btn-accent rounded-full" onClick={() => refetch()}>
+              <Button className="rounded-full bg-[#d7b56d] px-6 text-[#102c24] hover:bg-[#e6c982]" onClick={() => refetch()}>
                 Loading too long — Retry
               </Button>
             )}
@@ -109,9 +112,10 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (slides.length === 0) {
     return (
-      <section className="relative overflow-hidden bg-secondary h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] w-full rounded-none">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <p className="text-muted-foreground font-semibold">No slides configured</p>
+      <section className="relative flex min-h-[520px] w-full items-center justify-center overflow-hidden bg-[#102c24] px-6 text-center text-white">
+        <div className="flex flex-col items-center gap-4">
+          <Sparkles className="h-8 w-8 text-[#d7b56d]" />
+          <p className="font-medium text-white/75">A warm welcome is waiting for you.</p>
         </div>
       </section>
     );
@@ -119,114 +123,161 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   return (
     <section className="w-full">
-      {/* Slider Container */}
       <div
-        className="relative overflow-hidden group w-full h-[460px] sm:h-[520px] md:h-[600px] lg:h-[680px] xl:h-[740px]"
+        className="group relative h-[620px] w-full overflow-hidden bg-[#102c24] sm:h-[680px] lg:h-[740px] xl:h-[780px]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Slides */}
         {slides.map((slide, index) => {
           const isActive = index === currentSlide;
-          const hasHeading = Boolean(slide.heading && slide.heading.trim());
-          const hasText = Boolean(slide.text && slide.text.trim());
-          const hasContent = hasHeading || hasText;
-          const ctaTarget = slide.cta_link && slide.cta_link.trim() ? slide.cta_link.trim() : "/shop";
+          const heading = slide.heading?.trim() || (
+            isArabic ? "نكهات سعودية.. وكرمٌ يليق بكم" : "A Taste of Saudi Hospitality"
+          );
+          const description = slide.text?.trim() || (
+            isArabic
+              ? "اجتمعوا حول مائدة تجمع النكهات الأصيلة والأجواء الدافئة واللحظات الجميلة."
+              : "Gather around vibrant flavors, warm hospitality, and moments made to be shared."
+          );
+          const ctaText = slide.cta_text?.trim() || (
+            isArabic ? "اكتشف قائمتنا" : "Discover the Menu"
+          );
+          const ctaTarget = slide.cta_link?.trim() || "/menu";
 
           return (
             <div
               key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-                }`}
+              aria-hidden={!isActive}
+              inert={!isActive}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                isActive ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
+              }`}
             >
-              {/* If image only slide (without heading/text), render clean clickable banner image */}
-              {!hasContent ? (
-                <Link href={ctaTarget} className="block w-full h-full relative cursor-pointer">
-                  <Image
-                    src={slide.image}
-                    alt={slide.heading || "Hero Banner"}
-                    fill
-                    priority={index === 0}
-                    fetchPriority={index === 0 ? "high" : "low"}
-                    className={`w-full h-full object-cover transition-transform duration-[8000ms] ease-out ${isActive ? "scale-100" : "scale-105"
-                      }`}
-                    sizes="(max-width: 768px) 100vw, 90vw"
-                  />
-                </Link>
-              ) : (
-                <>
-                  {/* Dark Gradient Overlay for Text Readability */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/20 z-10 pointer-events-none" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25 z-10 pointer-events-none" />
+              <Image
+                src={slide.image}
+                alt={heading}
+                fill
+                priority={index === 0}
+                fetchPriority={index === 0 ? "high" : "low"}
+                className={`object-cover transition-transform duration-[8000ms] ease-out ${
+                  isActive ? "scale-100" : "scale-105"
+                }`}
+                sizes="100vw"
+              />
 
-                  {/* Background Image with Ken Burns animation */}
-                  <Image
-                    src={slide.image}
-                    alt={slide.heading || "Hero Banner"}
-                    fill
-                    priority={index === 0}
-                    fetchPriority={index === 0 ? "high" : "low"}
-                    className={`w-full h-full object-cover transition-transform duration-[8000ms] ease-out ${isActive ? "scale-100" : "scale-105"
-                      }`}
-                    sizes="100vw"
-                  />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(7, 27, 22, .96) 0%, rgba(10, 39, 31, .88) 38%, rgba(10, 39, 31, .48) 72%, rgba(8, 24, 20, .24) 100%), linear-gradient(0deg, rgba(5, 20, 16, .64) 0%, transparent 42%, rgba(5, 20, 16, .24) 100%)",
+                }}
+              />
 
-                  {/* Slide Content Layer */}
-                  <div className="absolute inset-0 z-20 flex items-center justify-center pt-16 md:pt-12">
-                    <div className="container-shop w-full px-6 sm:px-10 md:px-14 lg:px-20">
-                      <div className="max-w-xl md:max-w-2xl text-white flex flex-col gap-3.5 md:gap-5 text-center items-center">
-                        {hasHeading && (
-                          <h1
-className={`text-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] drop-shadow-sm transition-all duration-700 delay-300 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                               }`}
-                          >
-                            {slide.heading}
-                          </h1>
-                        )}
-                        {hasText && (
-                          <p
-                            className={`text-sm sm:text-base md:text-lg text-white/85 max-w-lg leading-relaxed line-clamp-3 md:line-clamp-none transition-all duration-700 delay-500 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                              }`}
-                          >
-                            {slide.text}
-                          </p>
-                        )}
-                        {slide.cta_text && (
-                          <div
-                            className={`pt-2 md:pt-3 transition-all duration-700 delay-700 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                              }`}
-                          >
-                            <Link href={ctaTarget} className="inline-block group/btn">
-                              <Button className="rounded-full bg-red-600 hover:bg-red-700 text-white px-7 py-5 md:px-9 md:py-6 font-bold text-xs md:text-sm uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-red-600/30 hover:scale-[1.03] active:scale-95 cursor-pointer flex items-center gap-2.5">
-                                <span>{slide.cta_text}</span>
-                                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
-                              </Button>
-                            </Link>
-                          </div>
-                        )}
-                      </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.13]"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(45deg, transparent 47%, rgba(225, 190, 119, .55) 49%, transparent 51%), linear-gradient(-45deg, transparent 47%, rgba(225, 190, 119, .55) 49%, transparent 51%)",
+                  backgroundSize: "68px 68px",
+                  maskImage:
+                    "linear-gradient(90deg, black 0%, transparent 54%)",
+                }}
+              />
+
+              <div className="pointer-events-none absolute -right-20 top-12 h-72 w-72 rounded-full border border-[#dfbd78]/20 sm:right-[8%] sm:top-16 sm:h-96 sm:w-96" />
+              <div className="pointer-events-none absolute -right-8 top-24 h-52 w-52 rounded-full border border-[#dfbd78]/15 sm:right-[12%] sm:top-28 sm:h-72 sm:w-72" />
+
+              <div className="absolute inset-0 z-10 flex items-center">
+                <div className="container-shop w-full px-6 py-16 sm:px-10 md:px-14 lg:px-20">
+                  <div
+                    dir={isArabic ? "rtl" : "ltr"}
+                    className={`flex max-w-3xl flex-col items-start ${
+                      isArabic ? "text-right" : "text-left"
+                    } ${isActive ? "home-copy-enter" : ""}`}
+                  >
+                    <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#e1c27e]/35 bg-[#102c24]/65 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f0d99f] backdrop-blur-md sm:text-xs">
+                      <Sparkles className="h-4 w-4 text-[#e2bd70]" />
+                      <span>
+                        {isArabic ? "ضيافة سعودية أصيلة" : "A Saudi Welcome, Reimagined"}
+                      </span>
+                    </div>
+
+                    <p className="mb-3 text-lg font-medium text-[#e8c879] sm:text-xl" lang="ar" dir="rtl">
+                      أهلاً وسهلاً
+                    </p>
+
+                    <h1
+                      className={`max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-lg sm:text-5xl md:text-6xl lg:text-7xl ${
+                        isActive
+                          ? "translate-y-0 opacity-100"
+                          : "translate-y-4 opacity-0"
+                      } transition-all duration-700 delay-200`}
+                    >
+                      {heading}
+                    </h1>
+
+                    <p
+                      className={`mt-6 max-w-xl text-sm leading-7 text-white/80 sm:text-base md:text-lg ${
+                        isActive
+                          ? "translate-y-0 opacity-100"
+                          : "translate-y-4 opacity-0"
+                      } transition-all duration-700 delay-300`}
+                    >
+                      {description}
+                    </p>
+
+                    <div
+                      className={`mt-8 flex flex-wrap items-center gap-3 sm:gap-4 ${
+                        isActive
+                          ? "translate-y-0 opacity-100"
+                          : "translate-y-4 opacity-0"
+                      } transition-all duration-700 delay-500`}
+                    >
+                      <Link
+                        href={ctaTarget}
+                        className="group inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#dfbd78] px-6 py-3 text-sm font-bold text-[#102c24] shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all hover:-translate-y-0.5 hover:bg-[#edcf8b] sm:px-7"
+                      >
+                        <span>{ctaText}</span>
+                        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                      <Link
+                        href="/checkout"
+                        className="inline-flex min-h-12 items-center rounded-lg border border-white/30 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-[#dfbd78] hover:bg-white/10 sm:px-7"
+                      >
+                        {isArabic ? "احجز طاولتك" : "Reserve a Table"}
+                      </Link>
+                    </div>
+
+                    <div className="mt-10 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-white/55 sm:text-xs">
+                      <span className="h-px w-10 bg-[#dfbd78]" />
+                      <span>
+                        {isArabic
+                          ? "نكهات تجمعنا"
+                          : "Good food. Generous welcome."}
+                      </span>
                     </div>
                   </div>
-                </>
-              )}
+                </div>
+              </div>
             </div>
           );
         })}
 
-        {/* Navigation Arrows */}
         {slides.length > 1 && (
           <>
             <button
+              type="button"
               onClick={prevSlide}
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/30 text-white backdrop-blur-sm flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+              className="absolute left-4 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102c24]/55 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-[#dfbd78] hover:bg-[#102c24]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78] sm:left-7 sm:h-12 sm:w-12 lg:top-1/2 lg:-translate-y-1/2"
               aria-label="Previous Slide"
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
             <button
+              type="button"
               onClick={nextSlide}
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/30 text-white backdrop-blur-sm flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+              className="absolute right-4 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102c24]/55 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-[#dfbd78] hover:bg-[#102c24]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78] sm:right-7 sm:h-12 sm:w-12 lg:top-1/2 lg:-translate-y-1/2"
               aria-label="Next Slide"
             >
               <ChevronRight className="h-6 w-6" />
@@ -234,22 +285,30 @@ className={`text-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrab
           </>
         )}
 
-        {/* Dot Indicators */}
         {slides.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 -translate-y-0 -translate-x-1/2 z-30 flex items-center gap-2">
-            {slides.map((_, index) => (
+          <div className="absolute bottom-7 left-6 z-20 flex items-center gap-2 sm:left-10 lg:left-20">
+            {slides.map((slide, index) => (
               <button
-                key={index}
+                key={slide.id}
+                type="button"
                 onClick={() => setCurrentSlide(index)}
-                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${index === currentSlide
-                  ? "w-8 bg-accent"
-                  : "w-3 bg-white/50 hover:bg-white/80"
-                  }`}
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  index === currentSlide
+                    ? "w-10 bg-[#dfbd78]"
+                    : "w-5 bg-white/40 hover:bg-white/75"
+                }`}
                 aria-label={`Go to slide ${index + 1}`}
+                aria-current={index === currentSlide ? "true" : undefined}
               />
             ))}
           </div>
         )}
+
+        <div className="absolute bottom-6 right-6 z-20 hidden items-center gap-2 text-xs font-medium tracking-[0.2em] text-white/70 sm:flex sm:right-10 lg:right-20">
+          <span className="text-[#e1c27e]">{String(currentSlide + 1).padStart(2, "0")}</span>
+          <span className="h-px w-6 bg-white/35" />
+          <span>{String(slides.length).padStart(2, "0")}</span>
+        </div>
       </div>
     </section>
   );

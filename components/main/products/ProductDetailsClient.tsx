@@ -61,8 +61,12 @@ export default function ProductDetailsClient() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { addItem } = useCart();
-  const { t, formatCurrency, settings } = useSiteSettings();
+  const { t, formatCurrency, settings, activeLanguage } = useSiteSettings();
   const { data: product, isLoading } = useProduct(slug || "");
+  const productName =
+    product && activeLanguage === "ar"
+      ? product.name_ar || product.name
+      : product?.name || "";
   const { data: relatedProducts = [] } = useRelatedProducts(product);
   const { data: variants = [] } = useProductVariants(product?.id || "");
   const { data: reviews = [] } = useProductReviews(product?.id || "", true);
@@ -166,9 +170,12 @@ export default function ProductDetailsClient() {
         value: product.sale_price || product.price,
         currency: settings.currency_code,
       });
-      document.title = `${product.name} | Suyeb Online Sports`;
     }
   }, [product, settings.currency_code]);
+
+  useEffect(() => {
+    if (productName) document.title = `${productName} | Suyeb Online Sports`;
+  }, [productName]);
 
   useEffect(() => {
     if (variants.length > 0 && !selectedVariant) {
@@ -280,12 +287,12 @@ export default function ProductDetailsClient() {
     const hasSizes = variants.some(v => v.size);
 
     if (hasVariants && !selectedVariant) {
-      toast.error("Please select a variant");
+      toast.error(t("product.selectVariant"));
       return;
     }
 
     if (hasSizes && activeSizes.length === 0) {
-      toast.error("Please select at least one size quantity");
+      toast.error(t("product.selectSizeQuantity"));
       return;
     }
 
@@ -319,8 +326,8 @@ export default function ProductDetailsClient() {
         productId: product.id,
         slug: product.slug,
         name: variantSpecs.length > 0
-          ? `${product.name} (${variantSpecs.join(" / ")})`
-          : product.name,
+          ? `${productName} (${variantSpecs.join(" / ")})`
+          : productName,
         price:
           activeVarForPrice?.variant_price != null
             ? activeVarForPrice.variant_price
@@ -362,7 +369,7 @@ export default function ProductDetailsClient() {
     }
 
     toast.success(t("product.addedToCart") || "Product added to cart", {
-      description: `${totalAdded}x ${product.name}`,
+      description: `${totalAdded}x ${productName}`,
     });
 
     setIsAddingToCart(false);
@@ -373,12 +380,12 @@ export default function ProductDetailsClient() {
     const hasSizes = variants.some(v => v.size);
 
     if (hasVariants && !selectedVariant) {
-      toast.error("Please select a variant");
+      toast.error(t("product.selectVariant"));
       return;
     }
 
     if (hasSizes && activeSizes.length === 0) {
-      toast.error("Please select at least one size quantity");
+      toast.error(t("product.selectSizeQuantity"));
       return;
     }
 
@@ -410,8 +417,8 @@ export default function ProductDetailsClient() {
         productId: product.id,
         slug: product.slug,
         name: variantSpecs.length > 0
-          ? `${product.name} (${variantSpecs.join(" / ")})`
-          : product.name,
+          ? `${productName} (${variantSpecs.join(" / ")})`
+          : productName,
         price:
           activeVarForPrice?.variant_price != null
             ? activeVarForPrice.variant_price
@@ -456,9 +463,9 @@ export default function ProductDetailsClient() {
   const productSchema = {
     "@context": "https://schema.org/",
     "@type": "Product",
-    "name": product.name,
+    "name": productName,
     "image": product.images || [],
-    "description": product.description || product.short_description || `${product.name} - Premium sports gear from Suyeb Online Sports.`,
+    "description": product.description || product.short_description || t("product.defaultDescription"),
     "sku": product.sku,
     "brand": {
       "@type": "Brand",
@@ -509,7 +516,7 @@ export default function ProductDetailsClient() {
           )}
           <ChevronRight className="h-3.5 w-3.5 text-accent" />
           <span className="text-foreground font-bold line-clamp-1">
-            {product.name}
+            {productName}
           </span>
         </nav>
 
@@ -530,7 +537,7 @@ export default function ProductDetailsClient() {
             >
               {hasDiscount && (
                 <div className="absolute top-3.5 left-3.5 z-20 bg-destructive text-destructive-foreground px-3 py-1 text-xs font-extrabold rounded-lg shadow-sm tracking-wide">
-                  -{discountPercent}% OFF
+                  -{discountPercent}% {t("product.sale")}
                 </div>
               )}
 
@@ -540,7 +547,7 @@ export default function ProductDetailsClient() {
 
               <Image
                 src={product.images[selectedImage] || "/placeholder.svg"}
-                alt={product.name}
+                alt={productName}
                 height={700}
                 width={700}
                 priority
@@ -561,7 +568,7 @@ export default function ProductDetailsClient() {
                   >
                     <Image
                       src={image}
-                      alt={`${product.name} thumbnail ${index + 1}`}
+                      alt={`${productName} thumbnail ${index + 1}`}
                       className="w-full h-full object-cover"
                       width={72}
                       height={72}
@@ -585,7 +592,7 @@ export default function ProductDetailsClient() {
               )}
 
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-foreground">
-                {product.name}
+                {productName}
               </h1>
 
               <div className="flex items-center gap-3 pt-1">
@@ -604,7 +611,8 @@ export default function ProductDetailsClient() {
                   {(avgRating || 5.0).toFixed(1)}
                 </span>
                 <span className="text-xs text-muted-foreground font-medium">
-                  ({reviews.length} {reviews.length === 1 ? "customer review" : "verified reviews"})
+                  ({reviews.length}{" "}
+                  {t(reviews.length === 1 ? "product.customerReview" : "product.verifiedReviews")})
                 </span>
               </div>
             </div>
@@ -623,7 +631,7 @@ export default function ProductDetailsClient() {
                         {formatCurrency(selectedVariant.variant_price)}
                       </span>
                       <span className="bg-destructive/10 text-destructive border border-destructive/20 px-2.5 py-1 text-xs font-extrabold rounded-lg">
-                        Save {formatCurrency(selectedVariant.variant_price - selectedVariant.variant_sale_price)}
+                        {t("common.save")} {formatCurrency(selectedVariant.variant_price - selectedVariant.variant_sale_price)}
                       </span>
                     </>
                   ) : (
@@ -640,7 +648,7 @@ export default function ProductDetailsClient() {
                       {formatCurrency(product.price)}
                     </span>
                     <span className="bg-destructive/10 text-destructive border border-destructive/20 px-2.5 py-1 text-xs font-extrabold rounded-lg">
-                      Save {formatCurrency(product.price - product.sale_price!)}
+                      {t("common.save")} {formatCurrency(product.price - product.sale_price!)}
                     </span>
                   </>
                 ) : (
@@ -660,20 +668,20 @@ export default function ProductDetailsClient() {
                           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                         </span>
                         <span className="text-emerald-600 font-bold">
-                          In Stock ({effectiveStock} available)
+                          {t("product.inStock")} ({effectiveStock} {t("product.available")})
                         </span>
                       </>
                     ) : (
                       <>
                         <span className="h-2.5 w-2.5 rounded-full bg-destructive" />
-                        <span className="text-destructive font-bold">Out of Stock</span>
+                        <span className="text-destructive font-bold">{t("product.outOfStock")}</span>
                       </>
                     )}
                   </div>
 
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <Clock className="h-3.5 w-3.5 text-amber-500" />
-                    <span>Freshly Prepared</span>
+                    <span>{t("product.freshlyPrepared")}</span>
                   </div>
                 </div>
               )}
@@ -711,7 +719,7 @@ export default function ProductDetailsClient() {
             <div className="space-y-4 pt-2">
               {!variants.some(v => v.size) && (
                 <div className="flex items-center gap-4">
-                  <span className="text-xs font-bold text-foreground uppercase tracking-wider">Qty</span>
+                  <span className="text-xs font-bold text-foreground uppercase tracking-wider">{t("product.quantityShort")}</span>
                   <div className="inline-flex items-center border border-border/80 rounded-xl overflow-hidden bg-card">
                     <Button
                       variant="ghost"
@@ -758,7 +766,7 @@ export default function ProductDetailsClient() {
                     ) : (
                       <ShoppingBag className="h-5 w-5 text-accent" />
                     )}
-                    <span>{isOutOfStock ? "Stock Out" : t("product.addToCart")}</span>
+                    <span>{isOutOfStock ? t("product.stockOut") : t("product.addToCart")}</span>
                   </Button>
 
                   <Button
@@ -776,7 +784,7 @@ export default function ProductDetailsClient() {
                     ) : (
                       <Zap className="h-5 w-5" />
                     )}
-                    <span>{isOutOfStock ? "Stock Out" : "Order Now"}</span>
+                    <span>{isOutOfStock ? t("product.stockOut") : t("product.orderNow")}</span>
                   </Button>
                 </div>
 
@@ -788,49 +796,49 @@ export default function ProductDetailsClient() {
                     className="flex items-center justify-center gap-2.5 w-full py-3.5 px-6 bg-[#25D366] hover:bg-[#1fb855] text-white rounded-xl font-bold text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
                   >
                     <MessageCircle className="h-5 w-5 fill-white" />
-                    <span>Order via WhatsApp</span>
+                    <span>{t("product.orderViaWhatsApp")}</span>
                   </a>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
-                <Truck className="h-5 w-5 text-[#2c1810]" />
-                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
-                  Freshly Brewed
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-brand-cream border border-brand-forest/10">
+                <Truck className="h-5 w-5 text-brand-forest" />
+                <span className="text-[11px] font-bold text-brand-forest leading-tight">
+                  {t("product.freshlyBrewed")}
                 </span>
-                <span className="text-[10px] text-[#5c473e]/80">Made to order</span>
+                <span className="text-[10px] text-brand-muted/80">{t("product.madeToOrder")}</span>
               </div>
 
-              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
-                <ShieldCheck className="h-5 w-5 text-[#2c1810]" />
-                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
-                  100% Arabica
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-brand-cream border border-brand-forest/10">
+                <ShieldCheck className="h-5 w-5 text-brand-forest" />
+                <span className="text-[11px] font-bold text-brand-forest leading-tight">
+                  {t("product.arabica")}
                 </span>
-                <span className="text-[10px] text-[#5c473e]/80">Single-origin beans</span>
+                <span className="text-[10px] text-brand-muted/80">{t("product.singleOriginBeans")}</span>
               </div>
 
-              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
-                <RefreshCw className="h-5 w-5 text-[#2c1810]" />
-                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
-                  5–10 Min Prep
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-brand-cream border border-brand-forest/10">
+                <RefreshCw className="h-5 w-5 text-brand-forest" />
+                <span className="text-[11px] font-bold text-brand-forest leading-tight">
+                  {t("product.prepTime")}
                 </span>
-                <span className="text-[10px] text-[#5c473e]/80">Hot &amp; fresh</span>
+                <span className="text-[10px] text-brand-muted/80">{t("product.hotFresh")}</span>
               </div>
 
-              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10">
-                <CheckCircle2 className="h-5 w-5 text-[#2c1810]" />
-                <span className="text-[11px] font-bold text-[#2c1810] leading-tight">
-                  Dine-in &amp; Takeaway
+              <div className="flex flex-col items-center text-center gap-1.5 p-3.5 rounded-2xl bg-brand-cream border border-brand-forest/10">
+                <CheckCircle2 className="h-5 w-5 text-brand-forest" />
+                <span className="text-[11px] font-bold text-brand-forest leading-tight">
+                  {t("product.dineInTakeaway")}
                 </span>
-                <span className="text-[10px] text-[#5c473e]/80">Cash or Card</span>
+                <span className="text-[10px] text-brand-muted/80">{t("product.cashOrCard")}</span>
               </div>
             </div>
 
             <div className="text-xs text-muted-foreground font-semibold flex items-center justify-between pt-1">
-              <span>SKU: <strong className="text-foreground">{product.sku}</strong></span>
-              <span>Cat: <strong className="text-foreground">{product.category?.name || "General"}</strong></span>
+              <span>{t("product.skuLabel")} <strong className="text-foreground">{product.sku}</strong></span>
+              <span>{t("product.categoryLabel")} <strong className="text-foreground">{product.category?.name || t("product.generalCategory")}</strong></span>
             </div>
           </div>
         </div>
@@ -844,7 +852,7 @@ export default function ProductDetailsClient() {
                 : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/40"
                 }`}
             >
-              Description
+              {t("product.description")}
             </button>
 
             <button
@@ -854,7 +862,7 @@ export default function ProductDetailsClient() {
                 : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/40"
                 }`}
             >
-              Additional information
+              {t("product.specifications")}
             </button>
 
             <button
@@ -864,17 +872,17 @@ export default function ProductDetailsClient() {
                 : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/40"
                 }`}
             >
-              Reviews ({reviews.length})
+              {t("product.reviews")} ({reviews.length})
             </button>
           </div>
 
           {activeTab === "description" && (
             <div className="bg-card border border-border/80 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xs">
               <h2 className="text-2xl font-extrabold text-foreground tracking-tight">
-                Description
+                {t("product.description")}
               </h2>
               <div className="text-muted-foreground text-sm md:text-base leading-relaxed whitespace-pre-line">
-                {product.description || "High-quality product crafted for maximum durability, style, and everyday comfort."}
+                {product.description || t("product.defaultDescription")}
               </div>
             </div>
           )}
@@ -888,22 +896,22 @@ export default function ProductDetailsClient() {
           {activeTab === "additional" && (
             <div className="bg-card border border-border/80 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xs">
               <h2 className="text-2xl font-extrabold text-foreground tracking-tight">
-                Additional information
+                {t("product.specifications")}
               </h2>
               <div className="rounded-xl overflow-hidden border border-border/60 max-w-2xl">
                 <table className="w-full text-sm">
                   <tbody>
                     <tr className="bg-secondary/30 border-b border-border/40">
-                      <td className="py-3 px-4 font-bold text-foreground w-1/3">SKU</td>
+                      <td className="py-3 px-4 font-bold text-foreground w-1/3">{t("product.sku")}</td>
                       <td className="py-3 px-4 text-muted-foreground font-medium">{product.sku}</td>
                     </tr>
                     <tr className="bg-card border-b border-border/40">
-                      <td className="py-3 px-4 font-bold text-foreground">Category</td>
-                      <td className="py-3 px-4 text-muted-foreground font-medium">{product.category?.name || "General"}</td>
+                      <td className="py-3 px-4 font-bold text-foreground">{t("product.category")}</td>
+                      <td className="py-3 px-4 text-muted-foreground font-medium">{product.category?.name || t("product.generalCategory")}</td>
                     </tr>
                     <tr className="bg-secondary/30 border-b border-border/40">
-                      <td className="py-3 px-4 font-bold text-foreground">Stock Status</td>
-                      <td className="py-3 px-4 text-muted-foreground font-medium">{product.stock || 0} Items Available</td>
+                      <td className="py-3 px-4 font-bold text-foreground">{t("product.stockStatus")}</td>
+                      <td className="py-3 px-4 text-muted-foreground font-medium">{product.stock || 0} {t("product.available")}</td>
                     </tr>
                     {(product as any).specifications &&
                       Array.isArray((product as any).specifications) &&
@@ -924,19 +932,19 @@ export default function ProductDetailsClient() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
                 <div>
                   <h2 className="text-2xl font-extrabold text-foreground tracking-tight">
-                    Customer Reviews ({reviews.length})
+                    {t("product.customerReviews")} ({reviews.length})
                   </h2>
                   <p className="text-xs text-muted-foreground font-medium mt-1">
-                    Have you purchased this product? Leave your rating & feedback below!
+                    {t("product.reviewPrompt")}
                   </p>
                 </div>
               </div>
 
               <div className="bg-secondary/40 rounded-2xl p-6 border border-border/60 space-y-4">
-                <h3 className="text-base font-bold text-foreground">Write Your Review</h3>
+                <h3 className="text-base font-bold text-foreground">{t("product.writeReview")}</h3>
                 <ReviewForm
                   productId={product.id}
-                  productName={product.name}
+                  productName={productName}
                   onSuccess={() => { }}
                 />
               </div>
@@ -951,17 +959,17 @@ export default function ProductDetailsClient() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
-                  {t("product.relatedProducts") || "Related Product"}
+                  {t("product.relatedProducts")}
                 </h2>
                 <p className="text-xs text-muted-foreground font-medium mt-1">
-                  Explore top recommended items from this collection
+                  {t("product.recommendationsDescription")}
                 </p>
               </div>
               <Link
                 href="/shop"
                 className="text-xs font-bold text-accent hover:underline"
               >
-                View All →
+                {t("common.viewAll")} →
               </Link>
             </div>
             <div className="product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -979,7 +987,7 @@ export default function ProductDetailsClient() {
             <Link
               href="/shop"
               className="h-12 w-12 shrink-0 flex items-center justify-center bg-secondary/80 text-foreground hover:bg-secondary rounded-xl border border-border/80 transition-colors"
-              aria-label="Go to Shop"
+              aria-label={t("product.goToShop")}
             >
               <Store className="h-5 w-5" />
             </Link>
@@ -999,7 +1007,7 @@ export default function ProductDetailsClient() {
               ) : (
                 <ShoppingBag className="h-4 w-4 text-accent" />
               )}
-              <span>{isOutOfStock ? "Stock Out" : "Add to Cart"}</span>
+              <span>{isOutOfStock ? t("product.stockOut") : t("product.addToCart")}</span>
             </Button>
 
             <Button
@@ -1016,7 +1024,7 @@ export default function ProductDetailsClient() {
               ) : (
                 <Zap className="h-4 w-4" />
               )}
-              <span>{isOutOfStock ? "Stock Out" : "Order Now"}</span>
+              <span>{isOutOfStock ? t("product.stockOut") : t("product.orderNow")}</span>
             </Button>
           </div>
         </div>

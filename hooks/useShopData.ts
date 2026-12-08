@@ -6,6 +6,7 @@ import { createClient } from "../utils/supabase/client";
 export interface Product {
   id: string;
   name: string;
+  name_ar?: string | null;
   slug: string;
   price: number;
   sale_price: number | null;

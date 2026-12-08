@@ -24,7 +24,7 @@ export function Layout({ children }: LayoutProps) {
     pathname?.startsWith("/product/");
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col ${isAdmin ? "" : "storefront-theme"}`}>
       {!isAdmin && <Header />}
       <main className="flex-1">{children}</main>
       {!isAdmin && showBanner && <WhatsAppBanner />}

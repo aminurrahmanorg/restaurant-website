@@ -1,117 +1,117 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const NAV_LINKS = [
-  { name: "Home", href: "/" },
-  { name: "Menu", href: "/menu" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  { key: "home", href: "/" },
+  { key: "menu", href: "/menu" },
+  { key: "reservation", href: "/checkout" },
+  { key: "contact", href: "/contact" },
 ];
 
 export function Header() {
-  const { user, isAdmin, isStaff, signOut } = useAuth();
   const { data: storeSettings, isLoading } = useStoreSettings();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { lang, setLang, t } = useLanguage();
 
   const storeName = storeSettings?.store_name || "Restaurant";
   const storeLogo = storeSettings?.store_logo || "";
 
   return (
-    <header className="fixed top-4 left-1/2 z-50 w-[min(96vw,1200px)] -translate-x-1/2">
-      <div className="flex h-16 items-center justify-between gap-6 rounded-full border border-black/5 bg-[#f4f1ea] px-6 shadow-[0_12px_30px_rgba(0,0,0,0.08)]">
-        {/* Left */}
-        <Link href="/" className="flex items-center gap-2 shrink-0">
+    <header className="sticky top-0 z-50 w-full bg-brand-forest text-white">
+      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[88px] lg:px-7">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
           {isLoading ? (
-            <div className="h-8 w-24 animate-pulse rounded-full bg-black/5" />
+            <div className="h-8 w-24 animate-pulse rounded bg-white/10" />
           ) : storeLogo ? (
-            <Image src={storeLogo} alt={storeName} width={120} height={32} style={{ width: "auto" }} className="h-8 w-auto object-contain" />
+            <Image
+              src={storeLogo}
+              alt={storeName}
+              width={160}
+              height={40}
+              style={{ width: "auto" }}
+              className="h-9 w-auto object-contain"
+            />
           ) : (
-            <span className="text-lg font-bold tracking-tight text-[#1a1a1a]">{storeName}</span>
+            <span className="text-lg font-medium uppercase tracking-[0.3em] text-white">
+              {storeName}
+            </span>
           )}
         </Link>
 
-        {/* Center */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav aria-label="Main navigation" className="hidden items-center gap-8 lg:flex xl:gap-12">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
               <Link
-                key={link.name}
+                key={link.key}
                 href={link.href}
-                className="relative flex flex-col items-center text-sm font-medium text-[#1a1a1a] transition-colors hover:text-black"
+                aria-current={active ? "page" : undefined}
+                className={`text-[13px] font-bold uppercase text-white transition-colors hover:text-brand-gold ${
+                  active ? "text-brand-gold" : ""
+                }`}
               >
-                {link.name}
-                {active && <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#f5a623]" />}
+                {t(link.key)}
               </Link>
             );
           })}
         </nav>
 
-        {/* Right */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
-          {user ? (
-            <>
-              {(isAdmin || isStaff) && (
-                <Link href="/admin" className="text-sm font-medium text-[#1a1a1a] hover:text-black">Admin</Link>
-              )}
-              <Button variant="ghost" size="sm" onClick={() => signOut()} className="rounded-full text-sm font-medium text-[#1a1a1a]">
-                Logout
-              </Button>
-            </>
-          ) : (
-            <Link href="/admin/login" className="text-sm font-medium text-[#1a1a1a] hover:text-black">
-              Login
-            </Link>
-          )}
-          <Link
-href="/menu"
-            className="flex items-center gap-2 rounded-full bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.02]"
+        <div className="hidden shrink-0 items-center gap-4 lg:flex">
+          <select
+            aria-label="Website language"
+            value={lang}
+            onChange={(event) => setLang(event.target.value === "ar" ? "ar" : "en")}
+            className="rounded border border-white/20 bg-brand-forest px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10"
           >
-            Get the App
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+          <Link
+            href="/checkout"
+            className="flex h-[46px] items-center justify-center bg-brand-gold px-6 text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-forest transition-colors hover:bg-brand-gold-light"
+          >
+            {t("reservation")}
           </Link>
         </div>
 
-        {/* Mobile */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full" aria-label="Open menu">
-                <Menu className="h-5 w-5 text-[#1a1a1a]" />
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-xs bg-[#f4f1ea]">
-              <div className="flex flex-col gap-4 pt-6">
+            <SheetContent side="right" className="w-[85vw] max-w-xs border-white/10 bg-brand-forest text-white">
+              <div className="flex flex-col gap-5 pt-8">
                 {NAV_LINKS.map((link) => (
-                  <SheetClose asChild key={link.name}>
-                    <Link href={link.href} className="text-base font-medium text-[#1a1a1a]">
-                      {link.name}
+                  <SheetClose asChild key={link.key}>
+                    <Link href={link.href} className="text-base font-semibold uppercase tracking-wide text-white hover:text-brand-gold">
+                      {t(link.key)}
                     </Link>
                   </SheetClose>
                 ))}
-                <div className="mt-4 flex flex-col gap-3">
-                  {user ? (
-                    <Button variant="ghost" onClick={() => signOut()} className="justify-start rounded-full">
-                      Logout
-                    </Button>
-                  ) : (
-                    <SheetClose asChild>
-                      <Link href="/admin/login" className="text-base font-medium text-[#1a1a1a]">
-                        Login
-                      </Link>
-                    </SheetClose>
-                  )}
+                <select
+                  aria-label="Website language"
+                  value={lang}
+                  onChange={(event) => setLang(event.target.value === "ar" ? "ar" : "en")}
+                  className="self-start rounded border border-white/20 bg-brand-forest px-3 py-2 text-sm font-medium text-white hover:bg-white/10"
+                >
+                  <option value="en">English</option>
+                  <option value="ar">العربية</option>
+                </select>
+                <div className="mt-2 flex flex-col gap-4 border-t border-white/10 pt-5">
                   <SheetClose asChild>
-                    <Link href="/shop" className="rounded-full bg-[#1a1a1a] px-4 py-2 text-center text-sm font-semibold text-white">
-                      Get the App
+                    <Link href="/checkout" className="bg-brand-gold px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-brand-forest hover:bg-brand-gold-light">
+                      {t("reservation")}
                     </Link>
                   </SheetClose>
                 </div>

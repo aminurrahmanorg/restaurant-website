@@ -1,6 +1,7 @@
 "use client";
 import { createClient } from "@/utils/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import React, {
   createContext,
   useCallback,
@@ -151,14 +152,21 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const queryClient = useQueryClient();
+  const pathname = usePathname();
   const [userLanguagePreference, setUserLanguagePreferenceState] = useState<
     string | null
-  >(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("userLanguagePreference");
+  >(null);
+
+  useEffect(() => {
+    const storedPreference =
+      localStorage.getItem("userLanguagePreference") ||
+      localStorage.getItem("lang");
+
+    if (storedPreference) {
+      setUserLanguagePreferenceState(storedPreference);
+      localStorage.setItem("userLanguagePreference", storedPreference);
     }
-    return null;
-  });
+  }, []);
 
   const {
     data: settings,
@@ -349,9 +357,19 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
     activeSettings.theme_accent_color,
   ]);
 
-  // User preference overrides global setting
-  const activeLanguage =
-    (userLanguagePreference as "en" | "hi" | "bn" | "ar") || activeSettings.language;
+  const isAdminRoute =
+    pathname?.startsWith("/admin") ||
+    pathname === "/login" ||
+    pathname === "/register";
+  const requestedLanguage: "en" | "ar" =
+    userLanguagePreference === "ar" || userLanguagePreference === "en"
+      ? userLanguagePreference
+      : activeSettings.language === "ar"
+        ? "ar"
+        : "en";
+  const activeLanguage: "en" | "ar" = isAdminRoute
+    ? "en"
+    : requestedLanguage;
 
   const [, setLangLoaded] = useState(0);
 
@@ -359,10 +377,7 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
     if (activeLanguage !== "en" && !loadedTranslations[activeLanguage]) {
       const loadLang = async () => {
         try {
-          let mod;
-          if (activeLanguage === "bn") mod = await import("../il8n/translations/bn.json");
-          else if (activeLanguage === "hi") mod = await import("../il8n/translations/hi.json");
-          else if (activeLanguage === "ar") mod = await import("../il8n/translations/ar.json");
+          const mod = await import("../il8n/translations/ar.json");
 
           if (mod?.default) {
             loadedTranslations[activeLanguage] = mod.default as unknown as TranslationsType;
@@ -408,25 +423,13 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
   const formatCurrency = useCallback(
     (amount: number): string => {
       try {
-        // Special logic for BDT (Bangladesh Taka) based on active language
+        // Keep BDT amounts in English numerals for the storefront.
         if (activeSettings.currency_code === "BDT") {
-          if (activeLanguage === "bn") {
-            // Show Bengali Taka symbol (৳) with Bengali numerals
-            return new Intl.NumberFormat("bn-BD", {
-              style: "currency",
-              currency: "BDT",
-              currencyDisplay: "symbol",
-              minimumFractionDigits: 0,
-              maximumFractionDigits: 2,
-            }).format(amount);
-          } else {
-            // English language: show BDT code (e.g. BDT 100) using English numerals
-            const formattedAmount = new Intl.NumberFormat("en-US", {
-              minimumFractionDigits: 0,
-              maximumFractionDigits: 2,
-            }).format(amount);
-            return `BDT ${formattedAmount}`;
-          }
+          const formattedAmount = new Intl.NumberFormat("en-US", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }).format(amount);
+          return `BDT ${formattedAmount}`;
         }
 
         // Standard formatting for other currencies (Oman, Kuwait, UAE, Saudi Arabia, etc.)
@@ -434,8 +437,6 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
         if (activeLanguage === "en") {
           // Force English numbers (e.g. 1,000 instead of Arabic numerals if locale is ar-SA)
           formatLocale = "en-US";
-        } else if (activeLanguage === "hi") {
-          formatLocale = "hi-IN";
         }
 
         return new Intl.NumberFormat(formatLocale, {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCart } from "@/contexts/CartContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { Category, Product } from "@/hooks/useShopData";
 import { ArrowRight, Minus, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -17,6 +19,8 @@ interface CoffeeProductModalProps {
 
 export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps) {
   const { addItem } = useCart();
+  const { lang } = useLanguage();
+  const { t } = useSiteSettings();
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
 
@@ -42,6 +46,8 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
     product.sale_price && product.sale_price < product.price
       ? product.sale_price
       : product.price;
+  const productName =
+    lang === "ar" ? product.name_ar || product.name : product.name;
 
   const handleOrderNow = () => {
     addItem({
@@ -63,24 +69,24 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={product.name}
+      aria-label={productName}
     >
       <div
-        className="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-[#2c1810]/10 animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-brand-forest/10 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close popup"
+          aria-label={t("common.close")}
           className="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="h-4.5 w-4.5" />
         </button>
 
         {/* Product Image */}
-        <div className="relative aspect-[4/3] w-full bg-[#f4f1ea] overflow-hidden">
+        <div className="relative aspect-[4/3] w-full bg-brand-cream-soft overflow-hidden">
           <img
             src={imageUrl}
             alt={product.name}
@@ -93,21 +99,21 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
           <div className="flex items-start justify-between gap-4">
             <div>
               {product.category?.name && (
-                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#b4831e] bg-[#FFF9E8] px-3 py-1 rounded-full mb-2">
+                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-brand-gold-dark bg-brand-cream px-3 py-1 rounded-full mb-2">
                   {product.category.name}
                 </span>
               )}
-              <h3 className="text-2xl font-bold text-[#2c1810] leading-snug">
-                {product.name}
+              <h3 className="text-2xl font-bold text-brand-forest leading-snug">
+                {productName}
               </h3>
             </div>
 
             <div className="text-right shrink-0 pt-1">
-              <span className="text-2xl font-bold text-[#2c1810]">
-                ৳{displayPrice}
+              <span className="text-2xl font-bold text-brand-forest">
+                ر.س {displayPrice}
               </span>
               {product.sale_price && product.sale_price < product.price && (
-                <div className="text-xs text-[#5c473e]/50 line-through">
+                <div className="text-xs text-brand-muted/50 line-through">
                   ৳{product.price}
                 </div>
               )}
@@ -115,34 +121,34 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
           </div>
 
           {product.description ? (
-            <p className="text-sm text-[#5c473e]/90 leading-relaxed pt-2 border-t border-[#2c1810]/10">
+            <p className="text-sm text-brand-muted/90 leading-relaxed pt-2 border-t border-brand-forest/10">
               {product.description}
             </p>
           ) : (
-            <p className="text-sm text-[#5c473e]/70 italic pt-2 border-t border-[#2c1810]/10">
-              Freshly prepared to order with our signature beans and artisanal ingredients.
+            <p className="text-sm text-brand-muted/70 italic pt-2 border-t border-brand-forest/10">
+              {t("coffee.modal.freshPrepared")}
             </p>
           )}
 
           {/* Quantity Selector + Order Now Button */}
           <div className="pt-3 flex items-center justify-between gap-3">
-            <div className="inline-flex items-center rounded-full border border-[#2c1810]/15 bg-[#fdfcfb] p-1">
+            <div className="inline-flex items-center rounded-full border border-brand-forest/15 bg-brand-cream p-1">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] transition-colors cursor-pointer"
+                aria-label={t("coffee.modal.decreaseQuantity")}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-brand-forest hover:bg-brand-cream transition-colors cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="w-9 text-center text-sm font-bold text-[#2c1810]">
+              <span className="w-9 text-center text-sm font-bold text-brand-forest">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
-                aria-label="Increase quantity"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] transition-colors cursor-pointer"
+                aria-label={t("coffee.modal.increaseQuantity")}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-brand-forest hover:bg-brand-cream transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -151,9 +157,11 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
             <button
               type="button"
               onClick={handleOrderNow}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-6 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest hover:bg-brand-forest-soft text-brand-gold px-6 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 cursor-pointer"
             >
-              <span>Order Now &bull; ৳{displayPrice * quantity}</span>
+              <span>
+                {t("product.orderNow")} &bull; ৳{displayPrice * quantity}
+              </span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

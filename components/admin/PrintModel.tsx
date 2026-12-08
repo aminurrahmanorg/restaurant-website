@@ -43,6 +43,15 @@ export function PrintModal({
       return;
     }
 
+    const appStylesheets = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+    )
+      .map((stylesheet) => `<link rel="stylesheet" href="${stylesheet.href}">`)
+      .join("\n");
+    const poppinsFont = getComputedStyle(document.documentElement)
+      .getPropertyValue("--font-poppins")
+      .trim();
+
     const styles = `
       <style>
         * {
@@ -50,8 +59,11 @@ export function PrintModal({
           padding: 0;
           box-sizing: border-box;
         }
+        :root {
+          --font-poppins: ${poppinsFont};
+        }
         body {
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-family: var(--font-poppins), sans-serif;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
@@ -96,6 +108,7 @@ export function PrintModal({
       <html>
         <head>
           <title>${type === "invoice" ? "Invoice" : "Courier Slip"} - ${order?.order_number}</title>
+          ${appStylesheets}
           <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
           ${styles}
         </head>

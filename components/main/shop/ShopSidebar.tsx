@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { Check, RotateCcw, Tag } from "lucide-react";
 
 interface ShopSidebarProps {
@@ -32,12 +33,14 @@ export function ShopSidebar({
   handleClearAllFilters,
   onItemClick,
 }: ShopSidebarProps) {
+  const { t } = useSiteSettings();
+
   return (
     <div className="space-y-6">
       {/* Price Range Filter */}
       <div className="space-y-3">
         <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-          <span>Price Filter</span>
+          <span>{t("shop.priceFilter")}</span>
           {(minPrice !== "" || maxPrice !== "") && (
             <button
               onClick={() => {
@@ -47,7 +50,7 @@ export function ShopSidebar({
               className="text-[10px] cursor-pointer bg-accent/10 text-accent hover:bg-accent hover:text-white px-2 py-0.5 rounded-full transition-colors flex items-center gap-1 font-medium"
             >
               <RotateCcw className="h-2.5 w-2.5" />
-              Reset
+              {t("shop.reset")}
             </button>
           )}
         </h3>
@@ -116,7 +119,7 @@ export function ShopSidebar({
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
             <Tag className="h-3.5 w-3.5" />
-            Categories
+            {t("shop.categories")}
           </h3>
           {selectedCategory && selectedCategory !== "all" && (
             <button
@@ -124,7 +127,7 @@ export function ShopSidebar({
               className="text-[10px] cursor-pointer bg-accent/10 text-accent hover:bg-accent hover:text-white px-2 py-0.5 rounded-full transition-colors flex items-center gap-1 font-medium"
             >
               <RotateCcw className="h-2.5 w-2.5" />
-              Reset
+              {t("shop.reset")}
             </button>
           )}
         </div>
@@ -196,7 +199,7 @@ export function ShopSidebar({
             {inStockOnly && <Check className="h-3 w-3" />}
           </div>
           <span className="text-xs font-medium text-foreground">
-            In Stock Products Only
+            {t("shop.inStockOnly")}
           </span>
         </label>
       </div>
@@ -212,7 +215,7 @@ export function ShopSidebar({
           }}
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Clear All Filters ({activeFiltersCount})
+          {t("shop.clearAllFilters").replace("{{count}}", String(activeFiltersCount))}
         </Button>
       )}
     </div>

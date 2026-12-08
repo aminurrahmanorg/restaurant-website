@@ -7,7 +7,9 @@ import { CoffeeHighlightsStrip } from "@/components/main/home/CoffeeHighlightsSt
 import { CoffeeProductsSection } from "@/components/main/home/CoffeeProductsSection";
 import { HeroSlider } from "@/components/main/home/HeroSlider";
 import { RevealSection } from "@/components/main/home/RevealSection";
+import { SaudiCoffeeRitualSection } from "@/components/main/home/SaudiCoffeeRitualSection";
 import { ShopStoryBanner } from "@/components/main/home/ShopStoryBanner";
+import { VisitOurCafeSection } from "@/components/main/home/VisitOurCafeSection";
 import { ProductCard } from "@/components/main/products/ProductCard";
 import { HomepageSection } from "@/hooks/useHomePageTemplates";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
@@ -90,6 +92,9 @@ export function DefaultHomepage({
           <CoffeeFeatureSection />
         </RevealSection>
         <RevealSection>
+          <SaudiCoffeeRitualSection />
+        </RevealSection>
+        <RevealSection>
           <CoffeeProductsSection />
         </RevealSection>
         <RevealSection>
@@ -97,6 +102,9 @@ export function DefaultHomepage({
         </RevealSection>
         <RevealSection>
           <ShopStoryBanner />
+        </RevealSection>
+        <RevealSection>
+          <VisitOurCafeSection />
         </RevealSection>
       </>
     ),

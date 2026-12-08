@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ArrowUpRight, Quote, Sparkles } from "lucide-react";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 interface FeatureTab {
   id: string;
-  label: string;
-  heading: string;
-  description: string;
-  ctaText: string;
+  labelKey: string;
+  headingKey: string;
+  descriptionKey: string;
   ctaHref: string;
   image: string;
   imageAlt: string;
@@ -17,11 +18,9 @@ interface FeatureTab {
 const FEATURE_TABS: FeatureTab[] = [
   {
     id: "fresh-coffee",
-    label: "Fresh Coffee",
-    heading: "Artisanal Roasts, Brewed to Perfection",
-    description:
-      "Every bean is ethically sourced and small-batch roasted to unlock rich, balanced flavors. From velvety lattes to crisp pour-overs, taste the craft in every sip.",
-    ctaText: "Explore Our Cafe",
+    labelKey: "coffee.feature.freshTab",
+    headingKey: "coffee.feature.freshHeading",
+    descriptionKey: "coffee.feature.freshDescription",
     ctaHref: "/shop",
     image:
       "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
@@ -29,11 +28,9 @@ const FEATURE_TABS: FeatureTab[] = [
   },
   {
     id: "guest-experience",
-    label: "Guest Experience",
-    heading: "Create Moments Worth Coming Back For",
-    description:
-      "Experience exceptional coffee, warm hospitality and a welcoming atmosphere. Every cup is crafted with passion to make your visit memorable.",
-    ctaText: "Explore Our Cafe",
+    labelKey: "coffee.feature.guestTab",
+    headingKey: "coffee.feature.guestHeading",
+    descriptionKey: "coffee.feature.guestDescription",
     ctaHref: "/shop",
     image:
       "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80",
@@ -41,11 +38,9 @@ const FEATURE_TABS: FeatureTab[] = [
   },
   {
     id: "our-community",
-    label: "Our Community",
-    heading: "A Warm Gathering Place for Everyone",
-    description:
-      "More than just a coffee shop—we are a neighborhood hub where friends connect, ideas spark, and local culture thrives over freshly brewed favorites.",
-    ctaText: "Explore Our Cafe",
+    labelKey: "coffee.feature.communityTab",
+    headingKey: "coffee.feature.communityHeading",
+    descriptionKey: "coffee.feature.communityDescription",
     ctaHref: "/shop",
     image:
       "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
@@ -54,101 +49,136 @@ const FEATURE_TABS: FeatureTab[] = [
 ];
 
 export function CoffeeFeatureSection() {
+  const { t } = useSiteSettings();
   const [activeTabId, setActiveTabId] = useState<string>("guest-experience");
   const activeTab =
     FEATURE_TABS.find((tab) => tab.id === activeTabId) || FEATURE_TABS[1];
 
   return (
-    <section className="w-full bg-[#fdfcfb] py-16 md:py-24 overflow-x-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
-          {/* Left Column: Tabs, Heading, Description, CTA */}
-          <div className="lg:col-span-5 flex flex-col items-start">
-            {/* Pill Tabs */}
+    <section className="relative w-full overflow-hidden bg-brand-cream py-20 md:py-28">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full border border-brand-gold/25"
+      />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-gold/50 bg-white/70 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-forest sm:text-xs">
+              <Sparkles className="h-4 w-4 text-brand-gold-dark" />
+              {t("coffee.feature.badge")}
+            </div>
+
             <div
-              className="flex flex-wrap items-center gap-2.5 mb-7 md:mb-8"
+              className="mb-7 flex flex-wrap gap-2"
               role="tablist"
-              aria-label="Coffee Shop Features"
+              aria-label={t("coffee.feature.tabsLabel")}
             >
-              {FEATURE_TABS.map((tab) => {
+              {FEATURE_TABS.map((tab, index) => {
                 const isActive = tab.id === activeTabId;
                 return (
                   <button
                     key={tab.id}
+                    id={`feature-tab-${tab.id}`}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
+                    aria-controls={`feature-panel-${tab.id}`}
                     onClick={() => setActiveTabId(tab.id)}
-                    className={`rounded-full px-4 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${
+                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold sm:px-4 sm:text-sm ${
                       isActive
-                        ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-                        : "bg-white text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-[#faf8f5] font-medium"
+                        ? "border-brand-forest bg-brand-forest text-brand-gold shadow-md shadow-brand-forest/15"
+                        : "border-brand-forest/15 bg-white/75 text-brand-forest/75 hover:border-brand-gold-dark/50 hover:bg-white"
                     }`}
                   >
-                    {tab.label}
+                    <span className="mr-1.5 text-[10px] opacity-60">
+                      0{index + 1}
+                    </span>
+                    {t(tab.labelKey)}
                   </button>
                 );
               })}
             </div>
 
-            {/* Heading */}
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#2c1810] leading-[1.15] tracking-tight mb-4 md:mb-5 transition-opacity duration-300">
-              {activeTab.heading}
-            </h2>
-
-            {/* Description */}
-            <p className="text-[#5c473e] text-sm sm:text-base leading-relaxed mb-7 md:mb-8 max-w-md transition-opacity duration-300">
-              {activeTab.description}
-            </p>
-
-            {/* CTA Button */}
-            <Link
-              href={activeTab.ctaHref}
-              className="inline-flex items-center justify-center rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-7 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95"
+            <div
+              id={`feature-panel-${activeTab.id}`}
+              role="tabpanel"
+              aria-labelledby={`feature-tab-${activeTab.id}`}
+              key={activeTab.id}
+              className="animate-in fade-in slide-in-from-bottom-2 duration-500"
             >
-              {activeTab.ctaText}
-            </Link>
+              <p className="mb-3 text-sm font-medium text-brand-gold-dark" lang="ar" dir="rtl">
+                قهوة تجمعنا
+              </p>
+              <h2 className="max-w-xl text-3xl font-semibold leading-[1.14] tracking-tight text-brand-forest sm:text-4xl lg:text-[42px]">
+                {t(activeTab.headingKey)}
+              </h2>
+              <p className="mt-5 max-w-lg text-sm leading-7 text-brand-muted sm:text-base">
+                {t(activeTab.descriptionKey)}
+              </p>
+              <Link
+                href={activeTab.ctaHref}
+                className="group mt-7 inline-flex items-center gap-3 rounded-lg bg-brand-forest px-6 py-3.5 text-sm font-semibold text-brand-gold shadow-lg shadow-brand-forest/15 transition-all hover:-translate-y-0.5 hover:bg-brand-forest-soft"
+              >
+                {t("coffee.feature.cta")}
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+
+            <div className="mt-9 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-muted/80">
+              <span className="h-px w-9 bg-brand-gold-dark/70" />
+              {t("coffee.feature.madeTogether")}
+            </div>
           </div>
 
-          {/* Center Column: 4:3 Coffee Shop Image */}
-          <div className="lg:col-span-4">
-            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(44,24,16,0.12)] bg-[#f4f1ea]">
+          <div className="relative lg:col-span-7">
+            <div className="relative aspect-[1.14] overflow-hidden rounded-[1.75rem] border border-brand-gold/35 bg-brand-cream-soft shadow-[0_28px_70px_rgba(16,44,36,0.18)] sm:aspect-[1.3]">
               <img
                 key={activeTab.id}
                 src={activeTab.image}
                 alt={activeTab.imageAlt}
                 loading="lazy"
-                className="w-full h-full object-cover transition-opacity duration-500"
+                className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-forest/70 via-transparent to-brand-forest/10" />
+              <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-brand-forest/45 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md sm:left-7 sm:top-7">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
+                {t("coffee.feature.momentLabel")}
+              </div>
+              <div className="absolute bottom-5 left-5 text-white sm:bottom-7 sm:left-7">
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-brand-gold-light">
+                  أهلاً وسهلاً
+                </p>
+                <p className="mt-1 text-lg font-semibold">{t("coffee.feature.stayAnotherCup")}</p>
+              </div>
+              <div className="absolute bottom-5 right-5 flex h-12 w-12 items-center justify-center rounded-full border border-brand-gold/50 bg-brand-forest/55 text-brand-gold backdrop-blur-md sm:bottom-7 sm:right-7">
+                <Sparkles className="h-5 w-5" />
+              </div>
             </div>
-          </div>
 
-          {/* Right Column: Floating Customer Testimonial Card */}
-          <div className="lg:col-span-3 lg:-mt-10">
-            <div className="bg-[#f6f5f3] rounded-2xl p-6 sm:p-7 border border-black/5 shadow-[0_12px_35px_rgba(0,0,0,0.05)] flex flex-col justify-between gap-7">
-              <p className="text-[#2c1810] text-sm sm:text-[15px] leading-relaxed font-medium">
-                &ldquo;Wonderful coffee, friendly staff and a cozy atmosphere.
-                This is my favorite place to relax and enjoy a perfect cup of
-                coffee.&rdquo;
+            <div className="relative z-10 ml-auto mt-[-1.25rem] w-[min(92%,360px)] rounded-2xl border border-brand-gold/25 bg-brand-forest p-5 text-white shadow-[0_20px_50px_rgba(8,27,23,0.28)] sm:absolute sm:-bottom-7 sm:right-[-1rem] sm:mt-0 sm:w-[340px] sm:p-6">
+              <Quote className="mb-3 h-5 w-5 text-brand-gold" />
+              <p className="text-sm leading-6 text-white/90">
+                &ldquo;{t("coffee.feature.quote")}&rdquo;
               </p>
-
-              <div className="flex items-center gap-3">
+              <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4">
                 <img
                   src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80"
                   alt="Sarah Johnson"
                   loading="lazy"
-                  className="w-10 h-10 rounded-full object-cover shrink-0 border border-black/10"
+                  className="h-10 w-10 shrink-0 rounded-full border-2 border-brand-gold/70 object-cover"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#2c1810] truncate">
+                  <p className="truncate text-sm font-semibold text-white">
                     Sarah Johnson
                   </p>
-                  <p className="text-xs text-[#5c473e]/80 truncate">
-                    Happy Customer
-                  </p>
+                  <p className="truncate text-xs text-white/60">{t("coffee.feature.happyCustomer")}</p>
+                </div>
+                <div className="ml-auto flex gap-0.5 text-brand-gold" aria-label={t("coffee.feature.fiveStars")}>
+                  {"★★★★★"}
                 </div>
               </div>
             </div>
+            <span className="pointer-events-none absolute -bottom-12 -left-8 hidden h-24 w-24 rounded-full border border-brand-gold/30 lg:block" />
           </div>
         </div>
       </div>

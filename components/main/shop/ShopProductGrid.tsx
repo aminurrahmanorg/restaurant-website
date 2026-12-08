@@ -1,5 +1,6 @@
 import { ProductCard } from "@/components/main/products/ProductCard";
 import { Button } from "@/components/ui/button";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { ChevronLeft, ChevronRight, Package, RotateCcw } from "lucide-react";
 
 interface ShopProductGridProps {
@@ -25,27 +26,28 @@ export function ShopProductGrid({
   setCurrentPage,
   handleClearAllFilters,
 }: ShopProductGridProps) {
+  const { t } = useSiteSettings();
+
   return (
     <>
       {/* Results Count Summary */}
       <div className="flex items-center justify-between mb-4 px-1">
         <p className="text-xs text-muted-foreground font-medium">
           {isLoading ? (
-            "Loading products..."
+            t("shop.loadingResults")
           ) : totalProductsCount > 0 ? (
-            <>
-              Showing{" "}
-              <span className="text-foreground font-bold">
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalProductsCount)}
-              </span>
-              –
-              <span className="text-foreground font-bold">
-                {Math.min(currentPage * itemsPerPage, totalProductsCount)}
-              </span>{" "}
-              of <span className="text-foreground font-bold">{totalProductsCount}</span> products
-            </>
+            t("shop.showingRange")
+              .replace(
+                "{{start}}",
+                String(Math.min((currentPage - 1) * itemsPerPage + 1, totalProductsCount)),
+              )
+              .replace(
+                "{{end}}",
+                String(Math.min(currentPage * itemsPerPage, totalProductsCount)),
+              )
+              .replace("{{total}}", String(totalProductsCount))
           ) : (
-            "0 products found"
+            t("shop.zeroProductsFound")
           )}
         </p>
       </div>
@@ -55,7 +57,7 @@ export function ShopProductGrid({
         <div className="min-h-[400px] flex flex-col items-center justify-center gap-3 bg-card/45 backdrop-blur-md border border-border/80 rounded-3xl p-12 shadow-xs">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-accent" />
           <p className="text-xs text-muted-foreground font-bold tracking-wider uppercase">
-            Loading Products...
+            {t("shop.loadingProducts")}
           </p>
         </div>
       ) : products.length > 0 ? (
@@ -83,18 +85,17 @@ export function ShopProductGrid({
             <Package className="h-8 w-8 stroke-[1.5]" />
           </div>
           <h3 className="text-lg font-bold text-foreground mb-1">
-            No products found
+            {t("shop.noProducts")}
           </h3>
           <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
-            We couldn't find any products matching your selected search terms or
-            filters. Try clearing your filters to see more results.
+            {t("shop.noProductsDescription")}
           </p>
           <Button
             onClick={handleClearAllFilters}
             className="rounded-xl gap-2 text-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset All Filters
+            {t("shop.resetAllFilters")}
           </Button>
         </div>
       )}
@@ -103,15 +104,16 @@ export function ShopProductGrid({
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-12 pt-6 border-t border-border/60">
           <p className="text-xs text-muted-foreground font-medium">
-            Showing{" "}
-            <span className="font-bold text-foreground">
-              {(currentPage - 1) * itemsPerPage + 1}
-            </span>{" "}
-            to{" "}
-            <span className="font-bold text-foreground">
-              {Math.min(currentPage * itemsPerPage, totalProductsCount)}
-            </span>{" "}
-            of <span className="font-bold text-foreground">{totalProductsCount}</span> products
+            {t("shop.showingRange")
+              .replace(
+                "{{start}}",
+                String((currentPage - 1) * itemsPerPage + 1),
+              )
+              .replace(
+                "{{end}}",
+                String(Math.min(currentPage * itemsPerPage, totalProductsCount)),
+              )
+              .replace("{{total}}", String(totalProductsCount))}
           </p>
 
           <div className="flex items-center gap-1.5">
@@ -126,7 +128,7 @@ export function ShopProductGrid({
               className="rounded-xl text-xs gap-1 h-9 px-3 border-border/80 cursor-pointer disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Prev</span>
+              <span className="hidden sm:inline">{t("shop.previous")}</span>
             </Button>
 
             <div className="flex items-center gap-1">
@@ -162,7 +164,7 @@ export function ShopProductGrid({
               }}
               className="rounded-xl text-xs gap-1 h-9 px-3 border-border/80 cursor-pointer disabled:opacity-40"
             >
-              <span className="hidden sm:inline">Next</span>
+              <span className="hidden sm:inline">{t("shop.next")}</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
