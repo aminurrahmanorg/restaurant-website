@@ -1,9 +1,5 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/contexts/CartContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,33 +14,49 @@ import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { trackInitiateCheckout } from "@/lib/facebook-pixel";
 import {
   ArrowRight,
-  Check,
-  CheckCircle2,
+  Calendar,
   ChevronRight,
+  Clock,
+  Coffee,
   CreditCard,
   Home,
   Lock,
   MapPin,
-  PackageCheck,
+  Minus,
   Phone,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Truck,
+  Plus,
+  Trash2,
   User,
+  Users,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CouponInput } from "./CouponInput";
 
+const TIME_SLOTS = [
+  "10:00 AM",
+  "12:30 PM",
+  "03:00 PM",
+  "05:30 PM",
+  "07:30 PM",
+  "09:00 PM",
+];
+
+const GUEST_OPTIONS = [
+  "1 Guest",
+  "2 Guests",
+  "3–4 Guests",
+  "5–6 Guests",
+  "7+ Guests",
+];
+
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, clearCart, updateQuantity, removeItem } = useCart();
   const { user } = useAuth();
-  const { t, formatCurrency, settings } = useSiteSettings();
+  const { formatCurrency, settings } = useSiteSettings();
   const createOrder = useCreateOrder();
   const incrementCouponUsage = useIncrementCouponUsage();
   const { data: shippingMethods = [], isLoading: isLoadingMethods } =
@@ -59,15 +71,21 @@ export default function CheckoutPage() {
   const [discountAmount, setDiscountAmount] = useState(0);
   const [transactionId, setTransactionId] = useState("");
 
+  const [bookingDate, setBookingDate] = useState(
+    () => new Date().toISOString().split("T")[0]
+  );
+  const [bookingTime, setBookingTime] = useState("05:30 PM");
+  const [guestCount, setGuestCount] = useState("2 Guests");
+  const [specialNote, setSpecialNote] = useState("");
+
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
-    address: "",
+    address: "Dine-in / Cafe Table Reservation",
     shippingMethodId: "",
     paymentMethodId: "",
   });
 
-  // Set defaults when methods load
   useEffect(() => {
     if (shippingMethods.length > 0 && !formData.shippingMethodId) {
       setFormData((prev) => ({
@@ -87,16 +105,15 @@ export default function CheckoutPage() {
   }, [paymentMethods]);
 
   const selectedShipping = shippingMethods.find(
-    (m) => m.id === formData.shippingMethodId,
+    (m) => m.id === formData.shippingMethodId
   );
   const shippingCost = selectedShipping?.base_rate || 0;
-  const total = subtotal - discountAmount + shippingCost;
+  const total = Math.max(0, subtotal - discountAmount + shippingCost);
 
   const selectedPayment = paymentMethods.find(
-    (m) => m.id === formData.paymentMethodId,
+    (m) => m.id === formData.paymentMethodId
   );
 
-  // Calculate partial payment
   const hasPartial = selectedPayment?.allow_partial_delivery_payment || false;
   let advanceAmount = 0;
   let dueOnDelivery = total;
@@ -107,7 +124,7 @@ export default function CheckoutPage() {
     } else if (selectedPayment.partial_type === "fixed_amount") {
       advanceAmount = Math.min(
         selectedPayment.fixed_partial_amount || 0,
-        total,
+        total
       );
     }
     dueOnDelivery = total - advanceAmount;
@@ -115,16 +132,24 @@ export default function CheckoutPage() {
 
   const requiresTrxId = selectedPayment?.require_transaction_id || false;
 
-  // Build lead data for capture
+  const bookingSummary = [
+    `Date: ${bookingDate}`,
+    `Time: ${bookingTime}`,
+    `Guests: ${guestCount}`,
+    specialNote.trim() ? `Note: ${specialNote.trim()}` : null,
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
   const buildLeadData = useCallback(
     () => ({
       customer_name: formData.fullName,
       phone: formData.phone,
       email: "",
-      address: formData.address,
+      address: formData.address || "Dine-in / Cafe Table Reservation",
       city: "",
       country: settings.default_country_name,
-      notes: "",
+      notes: bookingSummary,
       items: items.map((item) => ({
         product_id: item.productId || item.id,
         product_name: item.name,
@@ -137,81 +162,53 @@ export default function CheckoutPage() {
       total,
       currency_code: settings.currency_code,
     }),
-    [formData, items, subtotal, shippingCost, total, settings.currency_code],
+    [
+      formData,
+      bookingSummary,
+      items,
+      subtotal,
+      shippingCost,
+      total,
+      settings.currency_code,
+      settings.default_country_name,
+    ]
   );
 
   useEffect(() => {
-    if (
-      formData.phone &&
-      formData.phone.trim().length >= 5 &&
-      items.length > 0
-    ) {
+    if (formData.phone && items.length > 0) {
       debouncedSave(buildLeadData());
     }
-  }, [formData, items, shippingCost, debouncedSave, buildLeadData]);
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (
-        formData.phone &&
-        formData.phone.trim().length >= 5 &&
-        items.length > 0
-      ) {
-        saveImmediately();
-      }
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [formData.phone, items.length, saveImmediately]);
-
-  const handleApplyCoupon = (coupon: Coupon, discount: number) => {
-    setAppliedCoupon(coupon);
-    setDiscountAmount(discount);
-  };
-
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon(null);
-    setDiscountAmount(0);
-  };
+  }, [formData, bookingDate, bookingTime, guestCount, items.length, buildLeadData, debouncedSave]);
 
   useEffect(() => {
     if (items.length > 0) {
       trackInitiateCheckout({
-        numItems: items.reduce((sum, item) => sum + item.quantity, 0),
-        value: subtotal,
+        value: total,
         currency: settings.currency_code,
+        numItems: items.reduce((acc, i) => acc + i.quantity, 0),
       });
     }
   }, []);
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.fullName || !formData.phone || !formData.address) {
-      toast.error(t("validation.fillRequired"));
+    if (!formData.fullName.trim() || !formData.phone.trim()) {
+      toast.error("Please enter your name and phone number.");
       return;
     }
 
     if (items.length === 0) {
-      toast.error(t("validation.cartEmpty"));
+      toast.error("Your coffee order list is empty.");
       return;
     }
 
     if (requiresTrxId && !transactionId.trim()) {
-      toast.error("Transaction ID is required for this payment method");
+      toast.error("Transaction ID is required for this payment method.");
       return;
     }
 
     const orderNumber = `ORD-${Date.now().toString().slice(-8)}`;
-
     const partialSnapshot =
       hasPartial && selectedPayment
         ? {
@@ -223,24 +220,26 @@ export default function CheckoutPage() {
         : null;
 
     try {
+      await saveImmediately();
       const orderResult = await createOrder.mutateAsync({
         order: {
           order_number: orderNumber,
           user_id: user?.id || null,
-          customer_name: formData.fullName,
-          customer_phone: formData.phone,
+          customer_name: formData.fullName.trim(),
+          customer_phone: formData.phone.trim(),
           customer_email: null,
-          shipping_address: formData.address,
+          shipping_address:
+            formData.address.trim() || "Dine-in / Cafe Table Reservation",
           shipping_city: "-",
-          shipping_method: selectedShipping?.name || "Standard",
+          shipping_method: selectedShipping?.name || "Table Order",
           shipping_cost: shippingCost,
           payment_method: selectedPayment?.code || "cod",
           subtotal,
           total,
           status: "pending",
-          notes: null,
+          notes: bookingSummary,
           payment_method_id: selectedPayment?.id || null,
-          payment_method_name: selectedPayment?.name || "Cash on Delivery",
+          payment_method_name: selectedPayment?.name || "Pay at Cafe / Cash",
           payment_status: hasPartial ? "partial_paid" : "unpaid",
           paid_amount: advanceAmount,
           due_amount: dueOnDelivery,
@@ -278,456 +277,511 @@ export default function CheckoutPage() {
 
       clearCart();
       router.push(`/order-success?orderId=${orderNumber}`);
-    } catch (error) {
-      // Error is handled by mutation
+    } catch {
+      // Handled by mutation toast
     }
   };
 
   if (items.length === 0) {
     return (
-      <div className="bg-background min-h-[75vh] flex items-center justify-center py-16">
-        <div className="container-shop max-w-lg text-center px-4">
-          <div className="w-20 h-20 mx-auto mb-6 flex items-center justify-center rounded-3xl bg-secondary/80 border border-border/80 shadow-xs">
-            <ShoppingBag className="h-10 w-10 text-muted-foreground/60" />
+      <div className="min-h-[80vh] bg-[#fdfcfb] pt-28 pb-16 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-[#2c1810]/10 p-8 sm:p-10 text-center shadow-[0_14px_40px_rgba(44,24,16,0.06)]">
+          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+            <Coffee className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
-            Your Cart is Empty
+          <h1 className="text-2xl font-bold text-[#2c1810] mb-2">
+            No Coffee Selected Yet
           </h1>
-          <p className="text-sm text-muted-foreground mb-6">
-            Please add items to your cart before proceeding to checkout.
+          <p className="text-sm text-[#5c473e]/80 mb-7 leading-relaxed">
+            Browse our handcrafted espresso, lattes, and cafe treats to start
+            your table order.
           </p>
-          <Button
-            onClick={() => router.push("/shop")}
-            className="bg-accent text-accent-foreground hover:opacity-90 font-bold px-8 h-11 rounded-xl text-sm"
+          <Link
+            href="/shop"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-8 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md"
           >
-            Explore Products
-          </Button>
+            <span>Explore Our Menu</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-background min-h-screen pb-20">
-      {/* Header Banner Section (Matching Shop & Cart Page Aesthetic) */}
-      <div className="border-b border-border/60 bg-muted/20 py-6 mb-8">
-        <div className="container-shop">
-          {/* Breadcrumbs */}
-          <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-            <Link href="/" className="hover:text-foreground flex items-center gap-1 transition-colors">
+    <div className="min-h-screen bg-[#fdfcfb] text-[#2c1810] pb-24">
+      {/* Cream Header Banner */}
+      <section className="w-full bg-[#FFF9E8] border-b border-[#2c1810]/10 pt-28 pb-10 md:pt-32 md:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="flex items-center gap-1.5 text-xs text-[#5c473e]/75 mb-3">
+            <Link
+              href="/"
+              className="hover:text-[#2c1810] flex items-center gap-1 transition-colors"
+            >
               <Home className="h-3.5 w-3.5" />
               <span>Home</span>
             </Link>
             <ChevronRight className="h-3 w-3" />
-            <Link href="/shop" className="hover:text-foreground transition-colors">
+            <Link href="/shop" className="hover:text-[#2c1810] transition-colors">
               Menu
             </Link>
             <ChevronRight className="h-3 w-3" />
-            <span className="text-foreground font-medium">Checkout</span>
+            <span className="text-[#2c1810] font-semibold">
+              Table Booking &amp; Order
+            </span>
           </nav>
 
-          {/* Title and features badges */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-                  Checkout & Payment
-                </h1>
-                <Badge className="bg-accent/10 text-accent border border-accent/20 text-xs px-2.5 py-0.5 rounded-full font-bold">
-                  Fast Checkout
-                </Badge>
-              </div>
-              <p className="text-xs md:text-sm text-muted-foreground mt-1">
-                Enter your shipping address and select payment method to complete order.
-              </p>
-            </div>
-
-            {/* Feature Badges */}
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-3 py-1.5 rounded-full border border-border/80 shadow-xs">
-                <Lock className="h-3.5 w-3.5 text-accent" />
-                <span>256-Bit SSL Encryption</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-3 py-1.5 rounded-full border border-border/80 shadow-xs">
-                <Truck className="h-3.5 w-3.5 text-accent" />
-                <span>Fast Shipping BD</span>
-              </div>
-            </div>
-          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#2c1810] tracking-tight">
+            Reserve &amp; Order Your Coffee
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5c473e]/80 mt-1.5">
+            Choose your arrival time, number of guests, and coffee quantities—we&apos;ll
+            have everything freshly brewed for you.
+          </p>
         </div>
-      </div>
+      </section>
 
-      <div className="container-shop">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            {/* Left Column: Form Steps */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Step 1: Contact & Delivery Address */}
-              <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
-                <div className="flex items-center gap-3 border-b border-border/60 pb-4">
-                  <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent font-extrabold flex items-center justify-center text-sm border border-accent/20">
-                    1
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Column: Booking & Guest Details */}
+            <div className="lg:col-span-7 space-y-6">
+              {/* Step 1: Table Booking Time & Guests */}
+              <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(44,24,16,0.04)] space-y-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+                    <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-extrabold text-base text-foreground flex items-center gap-2">
-                      <User className="h-4 w-4 text-accent" />
-                      <span>Delivery Information</span>
+                    <h2 className="text-xl font-bold text-[#2c1810]">
+                      Arrival Time &amp; Guests
                     </h2>
-                    <p className="text-xs text-muted-foreground">Provide your shipping address details</p>
+                    <p className="text-xs text-[#5c473e]/75">
+                      Let us know when you&apos;re coming and how many people.
+                    </p>
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-1">
+                {/* Date & Custom Time */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                      Full Name <span className="text-destructive">*</span>
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-[#b4831e]" />
+                      <span>Booking Date</span>
                     </label>
-                    <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <input
-                        type="text"
-                        name="fullName"
-                        value={formData.fullName}
-                        onChange={handleChange}
-                        placeholder="Enter your full name"
-                        className="w-full bg-background border border-border/80 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium text-foreground outline-none focus:border-accent transition-colors"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                      Phone Number <span className="text-destructive">*</span>
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="01XXXXXXXXX"
-                        className="w-full bg-background border border-border/80 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium text-foreground outline-none focus:border-accent transition-colors"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                      Full Address (House, Road, Area) <span className="text-destructive">*</span>
-                    </label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
-                      <textarea
-                        name="address"
-                        value={formData.address}
-                        onChange={handleChange}
-                        rows={3}
-                        placeholder="Enter full delivery address (e.g. House #12, Road #4, Dhanmondi, Dhaka)"
-                        className="w-full bg-background border border-border/80 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium text-foreground outline-none focus:border-accent transition-colors resize-none"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Step 2: Shipping Method Selection */}
-              <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
-                <div className="flex items-center gap-3 border-b border-border/60 pb-4">
-                  <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent font-extrabold flex items-center justify-center text-sm border border-accent/20">
-                    2
-                  </div>
-                  <div>
-                    <h2 className="font-extrabold text-base text-foreground flex items-center gap-2">
-                      <Truck className="h-4 w-4 text-accent" />
-                      <span>Shipping Method</span>
-                    </h2>
-                    <p className="text-xs text-muted-foreground">Select your preferred delivery region</p>
-                  </div>
-                </div>
-
-                {isLoadingMethods ? (
-                  <div className="space-y-3">
-                    <Skeleton className="h-16 w-full rounded-xl" />
-                    <Skeleton className="h-16 w-full rounded-xl" />
-                  </div>
-                ) : shippingMethods.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No shipping methods available</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    {shippingMethods.map((method) => {
-                      const isSelected = formData.shippingMethodId === method.id;
-                      return (
-                        <label
-                          key={method.id}
-                          className={`relative flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all ${
-                            isSelected
-                              ? "border-accent bg-accent/5 shadow-2xs"
-                              : "border-border/80 hover:border-accent/40 bg-background"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <input
-                              type="radio"
-                              name="shippingMethodId"
-                              value={method.id}
-                              checked={isSelected}
-                              onChange={handleChange}
-                              className="w-4 h-4 text-accent accent-accent"
-                            />
-                            <div className="min-w-0">
-                              <p className="font-bold text-sm text-foreground truncate">{method.name}</p>
-                              {method.estimated_days && (
-                                <p className="text-[11px] text-muted-foreground font-medium">
-                                  Est: {method.estimated_days}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                          <span className="font-black text-sm text-accent shrink-0 pl-2">
-                            {formatCurrency(method.base_rate)}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Step 3: Payment Method Selection */}
-              <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
-                <div className="flex items-center gap-3 border-b border-border/60 pb-4">
-                  <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent font-extrabold flex items-center justify-center text-sm border border-accent/20">
-                    3
-                  </div>
-                  <div>
-                    <h2 className="font-extrabold text-base text-foreground flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-accent" />
-                      <span>Payment Method</span>
-                    </h2>
-                    <p className="text-xs text-muted-foreground">Choose how you want to pay</p>
-                  </div>
-                </div>
-
-                {isLoadingPayments ? (
-                  <Skeleton className="h-20 w-full rounded-xl" />
-                ) : paymentMethods.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No payment methods available</p>
-                ) : (
-                  <div className="space-y-3 pt-1">
-                    {paymentMethods.map((pm) => {
-                      const isSelected = formData.paymentMethodId === pm.id;
-                      return (
-                        <div key={pm.id} className="space-y-2">
-                          <label
-                            className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                              isSelected
-                                ? "border-accent bg-accent/5 shadow-2xs"
-                                : "border-border/80 hover:border-accent/40 bg-background"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="paymentMethodId"
-                              value={pm.id}
-                              checked={isSelected}
-                              onChange={handleChange}
-                              className="w-4 h-4 text-accent accent-accent mt-0.5"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between">
-                                <p className="font-bold text-sm text-foreground">{pm.name}</p>
-                                {isSelected && (
-                                  <Badge className="bg-accent text-accent-foreground text-[10px] px-2 py-0">
-                                    Selected
-                                  </Badge>
-                                )}
-                              </div>
-                              {pm.description && (
-                                <p className="text-xs text-muted-foreground mt-0.5">{pm.description}</p>
-                              )}
-                              {pm.instructions && isSelected && (
-                                <div className="mt-3 p-3 bg-background border border-border/80 rounded-lg text-xs text-foreground/90 font-medium leading-relaxed">
-                                  {pm.instructions}
-                                </div>
-                              )}
-                            </div>
-                          </label>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Required Transaction ID Input */}
-                {requiresTrxId && formData.paymentMethodId && (
-                  <div className="pt-2 border-t border-border/60">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                      Transaction / Reference ID <span className="text-destructive">*</span>
-                    </label>
-                    <Input
-                      value={transactionId}
-                      onChange={(e) => setTransactionId(e.target.value)}
-                      placeholder="Enter TrxID (e.g. 9J28XKL1)"
-                      className="bg-background border-border/80 rounded-xl"
-                      required
+                    <input
+                      type="date"
+                      value={bookingDate}
+                      min={new Date().toISOString().split("T")[0]}
+                      onChange={(e) => setBookingDate(e.target.value)}
+                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-2.5 text-sm text-[#2c1810] focus:outline-none focus:border-[#2c1810]/50"
                     />
                   </div>
-                )}
 
-                {/* Partial Payment Rule Summary */}
-                {hasPartial && formData.paymentMethodId && (
-                  <div className="p-4 bg-accent/10 border border-accent/20 rounded-xl space-y-2">
-                    <h3 className="font-bold text-xs text-accent uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Partial Payment Option</span>
-                    </h3>
-                    <div className="flex justify-between text-xs font-medium text-foreground">
-                      <span>Advance Pay Now:</span>
-                      <span className="font-bold text-accent">{formatCurrency(advanceAmount)}</span>
-                    </div>
-                    <div className="flex justify-between text-xs font-medium text-muted-foreground">
-                      <span>Due on Delivery:</span>
-                      <span className="font-bold text-foreground">{formatCurrency(dueOnDelivery)}</span>
-                    </div>
+                  <div>
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
+                      <Clock className="h-3.5 w-3.5 text-[#b4831e]" />
+                      <span>Preferred Time</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={bookingTime}
+                      onChange={(e) => setBookingTime(e.target.value)}
+                      placeholder="e.g., 05:30 PM"
+                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-2.5 text-sm text-[#2c1810] focus:outline-none focus:border-[#2c1810]/50"
+                    />
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Right Column: Order Summary Card */}
-            <div className="lg:col-span-1">
-              <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs sticky top-24 space-y-5">
-                <div className="flex items-center justify-between border-b border-border/60 pb-4">
-                  <h2 className="font-extrabold text-base text-foreground flex items-center gap-2">
-                    <ShoppingBag className="h-4 w-4 text-accent" />
-                    <span>Order Summary</span>
-                  </h2>
-                  <Badge className="bg-secondary text-foreground text-xs font-bold">
-                    {items.reduce((sum, item) => sum + item.quantity, 0)} Items
-                  </Badge>
                 </div>
 
-                {/* Mini Item List */}
-                <div className="space-y-3 max-h-56 overflow-y-auto pr-1 scrollbar-thin">
+                {/* Quick Time Slots */}
+                <div>
+                  <span className="block text-xs font-semibold text-[#5c473e]/80 mb-2">
+                    Quick Time Slots
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {TIME_SLOTS.map((slot) => {
+                      const active = bookingTime === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setBookingTime(slot)}
+                          className={`rounded-full px-4 py-1.5 text-xs border transition-all cursor-pointer ${
+                            active
+                              ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/60 font-semibold shadow-xs"
+                              : "bg-[#FFF9E8]/60 text-[#5c473e] border-[#2c1810]/15 hover:bg-[#FFF9E8]"
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Number of Guests */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-2">
+                    <Users className="h-3.5 w-3.5 text-[#b4831e]" />
+                    <span>Number of Guests</span>
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {GUEST_OPTIONS.map((opt) => {
+                      const active = guestCount === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setGuestCount(opt)}
+                          className={`rounded-full px-4 py-2 text-xs border transition-all cursor-pointer ${
+                            active
+                              ? "bg-[#2c1810] text-[#f5d042] border-[#2c1810] font-semibold shadow-xs"
+                              : "bg-white text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 2: Guest Contact & Table / Delivery Preference */}
+              <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(44,24,16,0.04)] space-y-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+                    <User className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-[#2c1810]">
+                      Your Details
+                    </h2>
+                    <p className="text-xs text-[#5c473e]/75">
+                      We&apos;ll confirm your booking and coffee order via phone.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#2c1810] mb-1.5">
+                      Full Name <span className="text-[#b4831e]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.fullName}
+                      onChange={(e) =>
+                        setFormData({ ...formData, fullName: e.target.value })
+                      }
+                      placeholder="Your full name"
+                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
+                      <Phone className="h-3.5 w-3.5 text-[#b4831e]" />
+                      <span>
+                        Phone Number <span className="text-[#b4831e]">*</span>
+                      </span>
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={formData.phone}
+                      onChange={(e) =>
+                        setFormData({ ...formData, phone: e.target.value })
+                      }
+                      placeholder="+880 1XXX-XXXXXX"
+                      className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#2c1810] mb-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[#b4831e]" />
+                    <span>Table / Delivery Preference</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.address}
+                    onChange={(e) =>
+                      setFormData({ ...formData, address: e.target.value })
+                    }
+                    placeholder="Dine-in Table / Takeaway / Delivery Address"
+                    className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#2c1810] mb-1.5">
+                    Special Request (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={specialNote}
+                    onChange={(e) => setSpecialNote(e.target.value)}
+                    placeholder="Window seat, extra shot, less sugar, oat milk..."
+                    className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-2.5 text-sm text-[#2c1810] placeholder:text-[#5c473e]/45 focus:outline-none focus:border-[#2c1810]/50 resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Step 3: Payment & Service Method */}
+              {!isLoadingPayments && paymentMethods.length > 0 && (
+                <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(44,24,16,0.04)] space-y-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center">
+                      <CreditCard className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-[#2c1810]">
+                        Payment Method
+                      </h2>
+                      <p className="text-xs text-[#5c473e]/75">
+                        Pay at the cafe or choose an online option.
+                      </p>
+                    </div>
+                  </div>
+
+                  {!isLoadingMethods && shippingMethods.length > 0 && (
+                    <div className="flex flex-wrap gap-2 pb-2">
+                      {shippingMethods.map((method) => {
+                        const active = formData.shippingMethodId === method.id;
+                        return (
+                          <button
+                            key={method.id}
+                            type="button"
+                            onClick={() =>
+                              setFormData({
+                                ...formData,
+                                shippingMethodId: method.id,
+                              })
+                            }
+                            className={`rounded-full px-4 py-2 text-xs border transition-all cursor-pointer ${
+                              active
+                                ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/60 font-semibold"
+                                : "bg-[#fdfcfb] text-[#5c473e] border-[#2c1810]/15 hover:bg-[#FFF9E8]"
+                            }`}
+                          >
+                            {method.name}
+                            {method.base_rate > 0
+                              ? ` (+${formatCurrency(method.base_rate)})`
+                              : " (Free)"}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {paymentMethods.map((method) => {
+                      const active = formData.paymentMethodId === method.id;
+                      return (
+                        <button
+                          key={method.id}
+                          type="button"
+                          onClick={() =>
+                            setFormData({
+                              ...formData,
+                              paymentMethodId: method.id,
+                            })
+                          }
+                          className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${
+                            active
+                              ? "border-[#2c1810] bg-[#FFF9E8] shadow-xs"
+                              : "border-[#2c1810]/15 bg-[#fdfcfb] hover:border-[#2c1810]/40"
+                          }`}
+                        >
+                          <p className="text-sm font-bold text-[#2c1810]">
+                            {method.name}
+                          </p>
+                          {method.instructions && (
+                            <p className="text-xs text-[#5c473e]/80 mt-1 line-clamp-2">
+                              {method.instructions}
+                            </p>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {requiresTrxId && (
+                    <div>
+                      <label className="block text-xs font-bold text-[#2c1810] mb-1.5">
+                        Transaction ID <span className="text-[#b4831e]">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={transactionId}
+                        onChange={(e) => setTransactionId(e.target.value)}
+                        placeholder="Enter payment transaction ID"
+                        className="w-full rounded-xl bg-[#fdfcfb] border border-[#2c1810]/15 px-4 py-3 text-sm text-[#2c1810] focus:outline-none focus:border-[#2c1810]/50"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Coffee Order Summary */}
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
+              <div className="bg-white rounded-3xl border border-[#2c1810]/10 p-6 sm:p-7 shadow-[0_12px_36px_rgba(44,24,16,0.06)] space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-[#2c1810]/10">
+                  <h2 className="text-xl font-bold text-[#2c1810]">
+                    Your Coffee Order
+                  </h2>
+                  <Link
+                    href="/shop"
+                    className="text-xs font-semibold text-[#b4831e] hover:underline"
+                  >
+                    + Add More Coffee
+                  </Link>
+                </div>
+
+                {/* Coffee Items with Quantity Controls */}
+                <div className="space-y-4 max-h-[340px] overflow-y-auto pr-1">
                   {items.map((item) => {
-                    const price = item.salePrice ?? item.price;
+                    const unitPrice = item.salePrice ?? item.price;
                     return (
-                      <div key={item.id} className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-secondary shrink-0 relative border border-border/60">
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
+                      <div
+                        key={item.id}
+                        className="flex items-center gap-3.5 pb-3.5 border-b border-[#2c1810]/8 last:border-0 last:pb-0"
+                      >
+                        <img
+                          src={item.image || "/placeholder.png"}
+                          alt={item.name}
+                          className="w-16 h-16 rounded-xl object-cover bg-[#f4f1ea] shrink-0"
+                        />
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold text-foreground line-clamp-1">
+                          <p className="text-sm font-bold text-[#2c1810] truncate">
                             {item.name}
                           </p>
-                          <p className="text-[11px] text-muted-foreground font-medium">
-                            Qty: {item.quantity} × {formatCurrency(price)}
+                          <p className="text-xs text-[#b4831e] font-semibold mt-0.5">
+                            {formatCurrency(unitPrice)} each
                           </p>
+
+                          <div className="flex items-center gap-2 mt-2">
+                            <div className="inline-flex items-center rounded-full border border-[#2c1810]/15 bg-[#fdfcfb]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity - 1)
+                                }
+                                aria-label="Decrease coffee quantity"
+                                className="w-6 h-6 flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] rounded-full cursor-pointer"
+                              >
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <span className="w-7 text-center text-xs font-bold text-[#2c1810]">
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity + 1)
+                                }
+                                aria-label="Increase coffee quantity"
+                                className="w-6 h-6 flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] rounded-full cursor-pointer"
+                              >
+                                <Plus className="h-3 w-3" />
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => removeItem(item.id)}
+                              aria-label="Remove item"
+                              className="text-[#5c473e]/50 hover:text-destructive transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
-                        <span className="text-xs font-bold text-foreground shrink-0">
-                          {formatCurrency(price * item.quantity)}
-                        </span>
+
+                        <div className="text-right shrink-0">
+                          <span className="text-sm font-bold text-[#2c1810]">
+                            {formatCurrency(unitPrice * item.quantity)}
+                          </span>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
 
-                <hr className="border-border/60" />
+                {/* Booking Summary Pill */}
+                <div className="rounded-2xl bg-[#FFF9E8] border border-[#2c1810]/10 p-3.5 text-xs text-[#2c1810] space-y-1">
+                  <p className="font-bold text-[#b4831e] uppercase tracking-wider text-[10px]">
+                    Table Booking Summary
+                  </p>
+                  <p className="font-medium">
+                    {bookingDate} &bull; {bookingTime} &bull; {guestCount}
+                  </p>
+                </div>
 
-                {/* Coupon Input Component */}
+                {/* Coupon */}
                 <CouponInput
                   subtotal={subtotal}
-                  onApply={handleApplyCoupon}
-                  onRemove={handleRemoveCoupon}
                   appliedCoupon={appliedCoupon}
                   discountAmount={discountAmount}
+                  onApply={(coupon, discount) => {
+                    setAppliedCoupon(coupon);
+                    setDiscountAmount(discount);
+                  }}
+                  onRemove={() => {
+                    setAppliedCoupon(null);
+                    setDiscountAmount(0);
+                  }}
                 />
 
-                <hr className="border-border/60" />
-
-                {/* Price Breakdown */}
-                <div className="space-y-2.5 text-xs font-medium">
-                  <div className="flex justify-between text-muted-foreground">
+                {/* Totals */}
+                <div className="space-y-2 pt-3 border-t border-[#2c1810]/10 text-sm">
+                  <div className="flex justify-between text-[#5c473e]">
                     <span>Subtotal</span>
-                    <span className="font-bold text-foreground">{formatCurrency(subtotal)}</span>
+                    <span className="font-semibold text-[#2c1810]">
+                      {formatCurrency(subtotal)}
+                    </span>
                   </div>
-
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-accent font-bold">
-                      <span>Discount</span>
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Coupon Discount</span>
                       <span>-{formatCurrency(discountAmount)}</span>
                     </div>
                   )}
-
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Shipping Fee ({selectedShipping?.name || "Standard"})</span>
-                    <span className="font-bold text-foreground">{formatCurrency(shippingCost)}</span>
+                  <div className="flex justify-between text-[#5c473e]">
+                    <span>Service / Delivery</span>
+                    <span className="font-semibold text-[#2c1810]">
+                      {shippingCost > 0 ? formatCurrency(shippingCost) : "Free"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-lg font-bold text-[#2c1810] pt-2 border-t border-[#2c1810]/10">
+                    <span>Total</span>
+                    <span>{formatCurrency(total)}</span>
                   </div>
                 </div>
 
-                <hr className="border-border/60" />
-
-                {/* Total */}
-                <div className="flex justify-between items-baseline pt-1">
-                  <div>
-                    <span className="block font-extrabold text-sm text-foreground">Total Payable</span>
-                    <span className="text-[11px] text-muted-foreground font-medium">Includes shipping & taxes</span>
-                  </div>
-                  <span className="text-2xl font-black tracking-tight text-accent">
-                    {formatCurrency(total)}
-                  </span>
-                </div>
-
-                {/* Partial breakdown if active */}
-                {hasPartial && (
-                  <div className="p-3 bg-secondary/50 rounded-xl space-y-1 text-[11px] font-medium border border-border/60">
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Advance Pay Now:</span>
-                      <span className="font-bold text-accent">{formatCurrency(advanceAmount)}</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Due on Delivery:</span>
-                      <span className="font-bold text-foreground">{formatCurrency(dueOnDelivery)}</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Place Order CTA Button */}
-                <Button
+                {/* Submit Button */}
+                <button
                   type="submit"
                   disabled={createOrder.isPending}
-                  className="w-full bg-accent text-accent-foreground hover:opacity-90 font-extrabold h-12 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-6 py-4 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 disabled:opacity-60 cursor-pointer"
                 >
-                  {createOrder.isPending ? (
-                    <span>Processing Order...</span>
-                  ) : (
-                    <>
-                      <span>Complete Order</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </Button>
+                  <span>
+                    {createOrder.isPending
+                      ? "Confirming Order..."
+                      : "Confirm Booking & Order"}
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
 
-                {/* Guarantees */}
-                <div className="pt-2 border-t border-border/60 space-y-2 text-[11px] text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0" />
-                    <span>Safe & secure order placement</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <PackageCheck className="h-3.5 w-3.5 text-accent shrink-0" />
-                    <span>Order confirmation sent instantly</span>
-                  </div>
-                </div>
+                <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#5c473e]/70">
+                  <Lock className="h-3 w-3" />
+                  <span>Instant confirmation &bull; Freshly prepared</span>
+                </p>
               </div>
             </div>
           </div>

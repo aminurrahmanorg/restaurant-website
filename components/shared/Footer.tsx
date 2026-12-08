@@ -19,7 +19,7 @@ export function Footer() {
       { name: t("nav.contact") || "Contact", href: "/contact" },
     ],
     information: [
-      { name: "Track Your Order", href: "/track-order" },
+      // { name: "Track Your Order", href: "/track-order" },
       { name: t("nav.faq") || "FAQ", href: "/faq" },
       { name: "Privacy Policy", href: "/privacy" },
       { name: "Terms & Conditions", href: "/terms" },

@@ -1,8 +1,10 @@
 "use client";
 
+import { useCart } from "@/contexts/CartContext";
 import { Category, Product } from "@/hooks/useShopData";
-import { X } from "lucide-react";
-import { useEffect } from "react";
+import { ArrowRight, Minus, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export type ModalProduct = Omit<Product, "category"> & {
   category?: Category | null;
@@ -14,6 +16,14 @@ interface CoffeeProductModalProps {
 }
 
 export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps) {
+  const { addItem } = useCart();
+  const router = useRouter();
+  const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    setQuantity(1);
+  }, [product?.id]);
+
   useEffect(() => {
     if (!product) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -32,6 +42,20 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
     product.sale_price && product.sale_price < product.price
       ? product.sale_price
       : product.price;
+
+  const handleOrderNow = () => {
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      salePrice: product.sale_price || undefined,
+      image: imageUrl,
+      quantity,
+      stock: product.stock ?? 99,
+    });
+    onClose();
+    router.push("/checkout");
+  };
 
   return (
     <div
@@ -99,6 +123,40 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
               Freshly prepared to order with our signature beans and artisanal ingredients.
             </p>
           )}
+
+          {/* Quantity Selector + Order Now Button */}
+          <div className="pt-3 flex items-center justify-between gap-3">
+            <div className="inline-flex items-center rounded-full border border-[#2c1810]/15 bg-[#fdfcfb] p-1">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                aria-label="Decrease quantity"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] transition-colors cursor-pointer"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="w-9 text-center text-sm font-bold text-[#2c1810]">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => q + 1)}
+                aria-label="Increase quantity"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#2c1810] hover:bg-[#FFF9E8] transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOrderNow}
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#2c1810] hover:bg-[#3d2318] text-[#f5d042] px-6 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 cursor-pointer"
+            >
+              <span>Order Now &bull; ৳{displayPrice * quantity}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
