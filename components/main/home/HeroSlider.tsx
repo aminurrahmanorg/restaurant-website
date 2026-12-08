@@ -173,13 +173,13 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
                   />
 
                   {/* Slide Content Layer */}
-                  <div className="absolute inset-0 z-20 flex items-center pt-16 md:pt-12">
+                  <div className="absolute inset-0 z-20 flex items-center justify-center pt-16 md:pt-12">
                     <div className="container-shop w-full px-6 sm:px-10 md:px-14 lg:px-20">
-                      <div className="max-w-xl md:max-w-2xl text-white flex flex-col gap-3.5 md:gap-5">
+                      <div className="max-w-xl md:max-w-2xl text-white flex flex-col gap-3.5 md:gap-5 text-center items-center">
                         {hasHeading && (
                           <h1
-                            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] drop-shadow-sm transition-all duration-700 delay-300 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                              }`}
+className={`text-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] drop-shadow-sm transition-all duration-700 delay-300 transform ${isActive ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                               }`}
                           >
                             {slide.heading}
                           </h1>

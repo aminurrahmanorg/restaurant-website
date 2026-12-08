@@ -11,7 +11,7 @@ import { useState } from "react";
 
 const NAV_LINKS = [
   { name: "Home", href: "/" },
-  { name: "Menu", href: "/shop" },
+  { name: "Menu", href: "/menu" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
@@ -73,7 +73,7 @@ export function Header() {
             </Link>
           )}
           <Link
-            href="/shop"
+href="/menu"
             className="flex items-center gap-2 rounded-full bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.02]"
           >
             Get the App
