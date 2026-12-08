@@ -2,8 +2,9 @@ import ContactPage from "@/components/main/Contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with us for any questions, support, or feedback about our sports gear.",
+  title: "Contact & Reservations",
+  description:
+    "Reserve a table, inquire about private coffee tastings, or reach out to our coffee house team.",
 };
 
 export default function page() {
