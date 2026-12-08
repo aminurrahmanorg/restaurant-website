@@ -1,19 +1,19 @@
 "use client";
 
-import { Product, useCategories, useProducts } from "@/hooks/useShopData";
+import { useCategories, useProducts } from "@/hooks/useShopData";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CoffeeProductModal } from "../products/CoffeeProductModal";
+import { CoffeeProductModal, ModalProduct } from "../products/CoffeeProductModal";
 
-const MAX_HOME_PRODUCTS = 12;
+const MAX_HOME_PRODUCTS = 15;
 
 export function CoffeeProductsSection() {
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ModalProduct | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [cardsVisible, setCardsVisible] = useState(false);
 
@@ -67,11 +67,10 @@ export function CoffeeProductsSection() {
           <button
             type="button"
             onClick={() => handleCategoryChange("all")}
-            className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${
-              selectedCategoryId === "all"
-                ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-                : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
-            }`}
+            className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${selectedCategoryId === "all"
+              ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
+              : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
+              }`}
           >
             All
           </button>
@@ -84,11 +83,10 @@ export function CoffeeProductsSection() {
                   key={category.id}
                   type="button"
                   onClick={() => handleCategoryChange(category.id)}
-                  className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${
-                    isActive
-                      ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-                      : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
-                  }`}
+                  className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${isActive
+                    ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
+                    : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
+                    }`}
                 >
                   {category.name}
                 </button>
@@ -116,15 +114,13 @@ export function CoffeeProductsSection() {
           <div className="relative">
             <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
               {visibleProducts.map((product, index) => {
-                const productHref = `/products/${product.slug || product.id}`;
                 const imageUrl =
-                  product.image ||
                   (Array.isArray(product.images) && product.images[0]) ||
                   "/placeholder.png";
                 const displayPrice =
-                  product.discount_price && product.discount_price < product.price
-                    ? product.discount_price
-                    : product.price;
+                  product.sale_price && product.sale_price < product.price
+                  ? product.sale_price
+                  : product.price;
 
                 return (
                   <button
@@ -132,9 +128,8 @@ export function CoffeeProductsSection() {
                     type="button"
                     onClick={() => setSelectedProduct(product)}
                     style={{ transitionDelay: `${Math.min(index, 7) * 60}ms` }}
-                    className={`group text-left bg-white rounded-2xl overflow-hidden border border-[#2c1810]/8 shadow-[0_8px_24px_rgba(44,24,16,0.05)] hover:shadow-[0_16px_36px_rgba(44,24,16,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer ${
-                      cardsVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                    }`}
+                    className={`group text-left bg-white rounded-2xl overflow-hidden border border-[#2c1810]/8 shadow-[0_8px_24px_rgba(44,24,16,0.05)] hover:shadow-[0_16px_36px_rgba(44,24,16,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer ${cardsVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                      }`}
                   >
                     {/* Product Image */}
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f4f1ea]">
@@ -169,12 +164,14 @@ export function CoffeeProductsSection() {
                           <span className="text-base font-bold text-[#2c1810]">
                             ৳{displayPrice}
                           </span>
-                          {product.discount_price &&
-                            product.discount_price < product.price && (
-                              <span className="text-xs text-[#5c473e]/50 line-through">
-                                ৳{product.price}
-                              </span>
-                            )}
+                              {
+                                product.sale_price &&
+                                  product.sale_price < product.price && (
+                                    <span className="text-xs text-[#5c473e]/50 line-through">
+                                      ৳{product.price}
+                                    </span>
+                                  )
+                              }
                         </div>
                         <span className="w-8 h-8 rounded-full bg-[#FFF9E8] text-[#2c1810] flex items-center justify-center group-hover:bg-[#f5d042] transition-colors duration-300">
                           <ArrowUpRight className="h-4 w-4" />

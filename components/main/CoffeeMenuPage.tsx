@@ -1,16 +1,16 @@
 "use client";
 
-import { Product, useCategories, useProducts } from "@/hooks/useShopData";
+import { useCategories, useProducts } from "@/hooks/useShopData";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CoffeeProductModal } from "./products/CoffeeProductModal";
+import { CoffeeProductModal, ModalProduct } from "./products/CoffeeProductModal";
 
 export default function CoffeeMenuPage() {
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ModalProduct | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc">("default");
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -55,9 +55,9 @@ export default function CoffeeMenuPage() {
     }
 
     if (sortBy === "price-asc") {
-      list.sort((a, b) => (a.discount_price || a.price) - (b.discount_price || b.price));
+      list.sort((a, b) => (a.sale_price || a.price) - (b.sale_price || b.price));
     } else if (sortBy === "price-desc") {
-      list.sort((a, b) => (b.discount_price || b.price) - (a.discount_price || a.price));
+      list.sort((a, b) => (b.sale_price || b.price) - (a.sale_price || a.price));
     }
 
     return list;
@@ -162,14 +162,12 @@ export default function CoffeeMenuPage() {
         ) : (
           <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
             {filteredProducts.map((product, index) => {
-              const productHref = `/products/${product.slug || product.id}`;
               const imageUrl =
-                product.image ||
                 (Array.isArray(product.images) && product.images[0]) ||
                 "/placeholder.png";
               const displayPrice =
-                product.discount_price && product.discount_price < product.price
-                  ? product.discount_price
+                product.sale_price && product.sale_price < product.price
+                  ? product.sale_price
                   : product.price;
 
               return (
@@ -213,8 +211,8 @@ export default function CoffeeMenuPage() {
                         <span className="text-base font-bold text-[#2c1810]">
                           ৳{displayPrice}
                         </span>
-                        {product.discount_price &&
-                          product.discount_price < product.price && (
+                        {product.sale_price &&
+                          product.sale_price < product.price && (
                             <span className="text-xs text-[#5c473e]/50 line-through">
                               ৳{product.price}
                             </span>

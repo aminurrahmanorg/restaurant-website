@@ -1,13 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Heart, ShoppingBasket, User, Store } from "lucide-react";
-import { useCart } from "@/contexts/CartContext";
+import { Home, Heart, User, Store } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { totalItems } = useCart();
   const { wishlistCount } = useWishlist();
 
   if (pathname?.startsWith("/product")) {
@@ -16,9 +14,8 @@ export function MobileBottomNav() {
 
   const navItems = [
     { name: "Home", href: "/", icon: Home },
-    { name: "Shop", href: "/shop", icon: Store },
+    { name: "Menu", href: "/shop", icon: Store },
     { name: "Wishlist", href: "/wishlist", icon: Heart, count: wishlistCount },
-    { name: "Cart", href: "/cart", icon: ShoppingBasket, count: totalItems },
     { name: "Account", href: "/admin", icon: User },
   ];
 

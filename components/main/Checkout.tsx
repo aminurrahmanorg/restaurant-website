@@ -319,8 +319,8 @@ export default function CheckoutPage() {
               <span>Home</span>
             </Link>
             <ChevronRight className="h-3 w-3" />
-            <Link href="/cart" className="hover:text-foreground transition-colors">
-              Cart
+            <Link href="/shop" className="hover:text-foreground transition-colors">
+              Menu
             </Link>
             <ChevronRight className="h-3 w-3" />
             <span className="text-foreground font-medium">Checkout</span>

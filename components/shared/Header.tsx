@@ -11,9 +11,8 @@ import { useState } from "react";
 
 const NAV_LINKS = [
   { name: "Home", href: "/" },
-  { name: "About", href: "/about" },
   { name: "Menu", href: "/shop" },
-  { name: "Services", href: "/contact" },
+  { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
 

@@ -1,11 +1,15 @@
 "use client";
 
-import { Product } from "@/hooks/useShopData";
+import { Category, Product } from "@/hooks/useShopData";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 
+export type ModalProduct = Omit<Product, "category"> & {
+  category?: Category | null;
+};
+
 interface CoffeeProductModalProps {
-  product: Product | null;
+  product: ModalProduct | null;
   onClose: () => void;
 }
 
@@ -22,12 +26,11 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
   if (!product) return null;
 
   const imageUrl =
-    product.image ||
     (Array.isArray(product.images) && product.images[0]) ||
     "/placeholder.png";
   const displayPrice =
-    product.discount_price && product.discount_price < product.price
-      ? product.discount_price
+    product.sale_price && product.sale_price < product.price
+      ? product.sale_price
       : product.price;
 
   return (
@@ -79,7 +82,7 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
               <span className="text-2xl font-bold text-[#2c1810]">
                 ৳{displayPrice}
               </span>
-              {product.discount_price && product.discount_price < product.price && (
+              {product.sale_price && product.sale_price < product.price && (
                 <div className="text-xs text-[#5c473e]/50 line-through">
                   ৳{product.price}
                 </div>
