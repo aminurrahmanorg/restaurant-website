@@ -880,6 +880,7 @@ export type Database = {
           is_offer: boolean | null;
           is_variable: boolean;
           name: string;
+          name_ar: string | null;
           price: number;
           sale_price: number | null;
           short_description: string | null;
@@ -904,6 +905,7 @@ export type Database = {
           is_offer?: boolean | null;
           is_variable?: boolean;
           name: string;
+          name_ar?: string | null;
           price: number;
           sale_price?: number | null;
           short_description?: string | null;
@@ -928,6 +930,7 @@ export type Database = {
           is_offer?: boolean | null;
           is_variable?: boolean;
           name?: string;
+          name_ar?: string | null;
           price?: number;
           sale_price?: number | null;
           short_description?: string | null;

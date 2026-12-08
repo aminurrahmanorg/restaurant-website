@@ -21,6 +21,7 @@ import { toast } from "sonner";
 
 interface CsvRow {
   name: string;
+  name_ar?: string;
   slug: string;
   sku: string;
   price: string;
@@ -97,9 +98,9 @@ function generateSlug(name: string) {
 
 function downloadSampleCsv() {
   const headers =
-    "name,sku,price,sale_price,stock,category_name,short_description,description,images,is_new,is_best_seller,is_featured,is_active";
+    "name,name_ar,sku,price,sale_price,stock,category_name,short_description,description,images,is_new,is_best_seller,is_featured,is_active";
   const sampleRow =
-    '"Sample Product","SKU-001","100","80","50","Category Name","Short desc","Full description","https://example.com/img1.jpg|https://example.com/img2.jpg","false","false","false","true"';
+    '"Sample Product","منتج تجريبي","SKU-001","100","80","50","Category Name","Short desc","Full description","https://example.com/img1.jpg|https://example.com/img2.jpg","false","false","false","true"';
   const csv = `${headers}\n${sampleRow}`;
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
@@ -151,13 +152,69 @@ export function CsvProductUpload() {
     const errors: string[] = [];
     let success = 0;
 
-    // Fetch categories for name-to-id mapping
-    const { data: categories } = await supabase
+    const { data: categories, error: categoriesError } = await supabase
       .from("categories")
       .select("id, name");
+    if (categoriesError) {
+      const message = `Unable to load categories: ${categoriesError.message}`;
+      setResult({ success: 0, failed: preview.length, errors: [message] });
+      setUploading(false);
+      toast.error(message);
+      return;
+    }
+
     const catMap = new Map(
-      (categories || []).map((c) => [c.name.toLowerCase(), c.id]),
+      (categories || []).map((c) => [c.name.trim().toLowerCase(), c.id]),
     );
+    const categoriesToCreate = new Map<
+      string,
+      { name: string; image: string }
+    >();
+    const categoryFailures = new Map<string, string>();
+    const fallbackCategoryImage =
+      preview
+        .flatMap((row) => row.images?.split("|") || [])
+        .map((image) => image.trim())
+        .find(Boolean) ||
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80";
+
+    for (const row of preview) {
+      const name = row.category_name?.trim();
+      if (!name) continue;
+
+      const key = name.toLowerCase();
+      if (catMap.has(key)) continue;
+
+      const image =
+        row.images
+          ?.split("|")
+          .map((value) => value.trim())
+          .find(Boolean) || "";
+      const existing = categoriesToCreate.get(key);
+      if (existing) {
+        if (!existing.image && image) existing.image = image;
+      } else {
+        categoriesToCreate.set(key, { name, image });
+      }
+    }
+
+    for (const [key, category] of categoriesToCreate) {
+      const { data: createdCategory, error: categoryError } = await supabase
+        .from("categories")
+        .insert({
+          name: category.name,
+          slug: `skilltax-${generateSlug(category.name)}`,
+          image: category.image || fallbackCategoryImage,
+        })
+        .select("id")
+        .single();
+
+      if (categoryError) {
+        categoryFailures.set(key, categoryError.message);
+      } else {
+        catMap.set(key, createdCategory.id);
+      }
+    }
 
     for (let i = 0; i < preview.length; i++) {
       const row = preview[i];
@@ -180,12 +237,18 @@ export function CsvProductUpload() {
 
       const salePrice = row.sale_price ? parseFloat(row.sale_price) : null;
       const stock = row.stock ? parseInt(row.stock) : 0;
-      const categoryId = row.category_name
-        ? catMap.get(row.category_name.toLowerCase()) || null
-        : null;
+      const categoryName = row.category_name?.trim();
+      const categoryKey = categoryName?.toLowerCase();
+      const categoryId = categoryKey ? catMap.get(categoryKey) || null : null;
 
-      if (row.category_name && !categoryId) {
-        errors.push(`Row ${rowNum}: Category "${row.category_name}" not found`);
+      if (categoryKey && !categoryId) {
+        const reason =
+          categoryFailures.get(categoryKey) || "Category could not be created";
+        errors.push(
+          `Row ${rowNum}: Category "${categoryName}" could not be created: ${reason}`,
+        );
+        setProgress(Math.round(((i + 1) / preview.length) * 100));
+        continue;
       }
 
       const images = row.images
@@ -200,6 +263,7 @@ export function CsvProductUpload() {
 
       const productData = {
         name: row.name,
+        name_ar: row.name_ar || null,
         slug: row.slug || generateSlug(row.name),
         sku: row.sku,
         price,
@@ -215,7 +279,9 @@ export function CsvProductUpload() {
         is_active: row.is_active !== undefined ? toBool(row.is_active) : true,
       };
 
-      const { error } = await supabase.from("products").insert(productData);
+      const { error } = await supabase
+        .from("products")
+        .upsert(productData, { onConflict: "sku" });
       if (error) {
         errors.push(`Row ${rowNum} ("${row.name}"): ${error.message}`);
       } else {
@@ -229,6 +295,7 @@ export function CsvProductUpload() {
     setUploading(false);
     if (success > 0) {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
       toast.success(`${success} product(s) imported successfully`);
     }
   };
@@ -273,10 +340,14 @@ export function CsvProductUpload() {
           <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
             <FileText className="h-10 w-10 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm text-muted-foreground mb-3">
-              Select a CSV file with columns: name, sku, price, sale_price,
-              stock, category_name, short_description, description, images
-              (pipe-separated URLs), is_new, is_best_seller, is_featured,
-              is_active
+              Select a CSV file with columns: name, name_ar, sku, price,
+              sale_price, stock, category_name, short_description, description,
+              images (pipe-separated URLs), is_new, is_best_seller,
+              is_featured, is_active
+            </p>
+            <p className="text-xs text-muted-foreground mb-3">
+              Missing categories are created automatically. Products with an
+              existing SKU are updated instead of duplicated.
             </p>
             <input
               ref={fileRef}
@@ -303,6 +374,7 @@ export function CsvProductUpload() {
                     <tr>
                       <th className="px-3 py-2 text-left">#</th>
                       <th className="px-3 py-2 text-left">Name</th>
+                      <th className="px-3 py-2 text-left">Arabic name</th>
                       <th className="px-3 py-2 text-left">SKU</th>
                       <th className="px-3 py-2 text-left">Price</th>
                       <th className="px-3 py-2 text-left">Stock</th>
@@ -315,6 +387,12 @@ export function CsvProductUpload() {
                         <td className="px-3 py-1.5">{i + 1}</td>
                         <td className="px-3 py-1.5 max-w-[150px] truncate">
                           {row.name}
+                        </td>
+                        <td
+                          className="px-3 py-1.5 max-w-[150px] truncate"
+                          dir="rtl"
+                        >
+                          {row.name_ar || "-"}
                         </td>
                         <td className="px-3 py-1.5">{row.sku}</td>
                         <td className="px-3 py-1.5">{row.price}</td>

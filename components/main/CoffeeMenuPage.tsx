@@ -3,7 +3,7 @@ import { createClient } from "@/utils/supabase/client";
 
 import { useCategories, useProducts } from "@/hooks/useShopData";
 import { ArrowUpRight, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CoffeeProductModal, ModalProduct } from "./products/CoffeeProductModal";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
@@ -16,19 +16,25 @@ export default function CoffeeMenuPage() {
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
-const [selectedProduct, setSelectedProduct] = useState<any>(null);
-const [translatedNames, setTranslatedNames] = useState<Record<string, string>>({});
-  const [cardsVisible, setCardsVisible] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<ModalProduct | null>(
+    null,
+  );
+  const [translatedNames, setTranslatedNames] = useState<
+    Record<string, string>
+  >({});
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc">("default");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const gridRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (lang !== "ar") return;
-    const missing = products.filter((p: any) => !p.name_ar && !translatedNames[p.id]);
+    const missing = products.filter(
+      (product) => !product.name_ar && !translatedNames[product.id],
+    );
     if (missing.length === 0) return;
-    missing.forEach(async (p: any) => {
+    missing.forEach(async (product) => {
       try {
-        const res = await fetch(`/api/translate-product-name?text=${encodeURIComponent(p.name)}`);
+        const res = await fetch(
+          `/api/translate-product-name?text=${encodeURIComponent(product.name)}`,
+        );
         if (res.status === 502) return;
         if (!res.ok) {
           throw new Error(`Product name translation failed (${res.status})`);
@@ -37,33 +43,25 @@ const [translatedNames, setTranslatedNames] = useState<Record<string, string>>({
         const data = (await res.json()) as { translated?: string };
         const translated = data.translated?.trim();
         if (translated) {
-          setTranslatedNames((prev) => ({ ...prev, [p.id]: translated }));
+          setTranslatedNames((prev) => ({
+            ...prev,
+            [product.id]: translated,
+          }));
           const supabase = createClient();
-          const { error } = await supabase.from("products").update({ name_ar: translated } as any).eq("id", p.id);
+          const { error } = await supabase
+            .from("products")
+            .update({ name_ar: translated })
+            .eq("id", product.id);
           if (error) throw error;
         }
       } catch (error) {
-        console.error(`Unable to translate product ${p.id} to Arabic.`, error);
+        console.error(
+          `Unable to translate product ${product.id} to Arabic.`,
+          error,
+        );
       }
     });
   }, [lang, products, translatedNames]);
-
-  useEffect(() => {
-    if (productsLoading) return;
-    const el = gridRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setCardsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [productsLoading, products.length, selectedCategoryId, searchQuery, sortBy]);
 
   const filteredProducts = useMemo(() => {
     let list = [...products];
@@ -190,8 +188,8 @@ const [translatedNames, setTranslatedNames] = useState<Record<string, string>>({
             </p>
           </div>
         ) : (
-          <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
-            {filteredProducts.map((product, index) => {
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
+            {filteredProducts.map((product) => {
               const imageUrl =
                 (Array.isArray(product.images) && product.images[0]) ||
                 "/placeholder.png";
@@ -205,9 +203,7 @@ const [translatedNames, setTranslatedNames] = useState<Record<string, string>>({
                   key={product.id}
                   type="button"
                   onClick={() => setSelectedProduct(product)}
-                  style={{ transitionDelay: `${Math.min(index, 9) * 50}ms` }}
-                  className={`group text-left bg-white rounded-2xl overflow-hidden border border-brand-forest/8 shadow-[0_8px_24px_rgba(16,44,36,0.05)] hover:shadow-[0_16px_36px_rgba(16,44,36,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer ${cardsVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                    }`}
+                  className="group text-left bg-white rounded-2xl overflow-hidden border border-brand-forest/8 shadow-[0_8px_24px_rgba(16,44,36,0.05)] hover:shadow-[0_16px_36px_rgba(16,44,36,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-cream-soft">
                     <img

@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "backend.skilltax.sa",
+        pathname: "/public/images/**",
+      },
+      {
+        protocol: "https",
         hostname: "*.supabase.co",
       },
     ],
