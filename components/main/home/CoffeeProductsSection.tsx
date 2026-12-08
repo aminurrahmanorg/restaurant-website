@@ -149,14 +149,9 @@ export function CoffeeProductsSection() {
                             {product.category.name}
                           </span>
                         )}
-                        <h3 className="font-serif text-lg font-bold text-[#2c1810] leading-snug line-clamp-1 group-hover:text-[#8b5e34] transition-colors">
+                        <h3 className="font-serif text-lg font-bold text-[#2c1810] leading-snug line-clamp-2 group-hover:text-[#8b5e34] transition-colors">
                           {product.name}
                         </h3>
-                        {product.description && (
-                          <p className="mt-1.5 text-xs text-[#5c473e]/80 line-clamp-2 leading-relaxed">
-                            {product.description}
-                          </p>
-                        )}
                       </div>
 
                       <div className="pt-3 border-t border-[#2c1810]/8 flex items-center justify-between">
