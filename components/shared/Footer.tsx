@@ -102,42 +102,45 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Column 2: Quick Links */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-              QUICK LINKS
-            </h3>
-            <ul className="space-y-3">
-              {footerLinks.quickLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/75 hover:text-[#f5d042] transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Quick Links & Information (flex row on mobile) */}
+          <div className="flex gap-10 md:contents">
+            {/* Column 2: Quick Links */}
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
+                QUICK LINKS
+              </h3>
+              <ul className="space-y-3">
+                {footerLinks.quickLinks.map((link) => (
+                  <li key={link.name}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-white/75 hover:text-[#f5d042] transition-colors"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          {/* Column 3: Information */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
-              INFORMATION
-            </h3>
-            <ul className="space-y-3">
-              {footerLinks.information.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/75 hover:text-[#f5d042] transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {/* Column 3: Information */}
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
+                INFORMATION
+              </h3>
+              <ul className="space-y-3">
+                {footerLinks.information.map((link) => (
+                  <li key={link.name}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-white/75 hover:text-[#f5d042] transition-colors"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Column 4: Contact & Follow Us */}

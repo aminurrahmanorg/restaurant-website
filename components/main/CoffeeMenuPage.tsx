@@ -4,6 +4,7 @@ import { useCategories, useProducts } from "@/hooks/useShopData";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CoffeeProductModal, ModalProduct } from "./products/CoffeeProductModal";
+import { ShopStoryBanner } from "./home/ShopStoryBanner";
 
 export default function CoffeeMenuPage() {
   const { data: products = [], isLoading: productsLoading } = useProducts();
@@ -64,7 +65,7 @@ export default function CoffeeMenuPage() {
   }, [products, selectedCategoryId, searchQuery, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#fdfcfb] pb-20">
+    <div className="min-h-screen bg-[#fdfcfb] pb-2">
       {/* Compact Coffee Shop Menu Header */}
       <section className="w-full bg-[#FFF9E8] border-b border-[#2c1810]/10 pt-28 pb-10 md:pt-32 md:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -81,11 +82,10 @@ export default function CoffeeMenuPage() {
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}
-              className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${
-                selectedCategoryId === "all"
-                  ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-                  : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
-              }`}
+              className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${selectedCategoryId === "all"
+                ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
+                : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
+                }`}
             >
               All
             </button>
@@ -98,11 +98,10 @@ export default function CoffeeMenuPage() {
                     key={category.id}
                     type="button"
                     onClick={() => setSelectedCategoryId(category.id)}
-                    className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
-                        : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
-                    }`}
+                    className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${isActive
+                      ? "bg-[#f5d042] text-[#2c1810] border-[#2c1810]/70 font-semibold shadow-sm"
+                      : "bg-white/80 text-[#2c1810]/80 border-[#2c1810]/15 hover:border-[#2c1810]/40 hover:bg-white font-medium"
+                      }`}
                   >
                     {category.name}
                   </button>
@@ -176,9 +175,8 @@ export default function CoffeeMenuPage() {
                   type="button"
                   onClick={() => setSelectedProduct(product)}
                   style={{ transitionDelay: `${Math.min(index, 9) * 50}ms` }}
-                  className={`group text-left bg-white rounded-2xl overflow-hidden border border-[#2c1810]/8 shadow-[0_8px_24px_rgba(44,24,16,0.05)] hover:shadow-[0_16px_36px_rgba(44,24,16,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer ${
-                    cardsVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                  }`}
+                  className={`group text-left bg-white rounded-2xl overflow-hidden border border-[#2c1810]/8 shadow-[0_8px_24px_rgba(44,24,16,0.05)] hover:shadow-[0_16px_36px_rgba(44,24,16,0.12)] transition-all duration-500 flex flex-col h-full cursor-pointer ${cardsVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                    }`}
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f4f1ea]">
                     <img
@@ -229,6 +227,8 @@ export default function CoffeeMenuPage() {
           </div>
         )}
       </section>
+
+      <div className="pt-18"><ShopStoryBanner /></div>
 
       <CoffeeProductModal
         product={selectedProduct}

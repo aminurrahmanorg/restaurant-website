@@ -61,7 +61,7 @@ export function BookingGallerySection() {
   const safeIndex = total > 0 ? activeIndex % total : 0;
 
   return (
-    <section className="w-full bg-white py-16 md:py-24 overflow-x-hidden">
+    <section className="w-full bg-white py-16 md:py-24 overflow-x-hidden mt-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Centered Heading, Description, and Booking CTA */}
         <div className="max-w-2xl mx-auto text-center mb-12 md:mb-16">

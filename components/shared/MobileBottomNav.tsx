@@ -1,12 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Heart, User, Store } from "lucide-react";
-import { useWishlist } from "@/hooks/useWishlist";
+import { Home, Phone, User, Store } from "lucide-react";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { wishlistCount } = useWishlist();
 
   if (pathname?.startsWith("/product")) {
     return null;
@@ -15,7 +13,7 @@ export function MobileBottomNav() {
   const navItems = [
     { name: "Home", href: "/", icon: Home },
     { name: "Menu", href: "/shop", icon: Store },
-    { name: "Wishlist", href: "/wishlist", icon: Heart, count: wishlistCount },
+    { name: "Contact", href: "/contact", icon: Phone },
     { name: "Account", href: "/admin", icon: User },
   ];
 
@@ -35,11 +33,6 @@ export function MobileBottomNav() {
             >
               <div className="relative">
                 <Icon className={`h-5 w-5 ${isActive ? "fill-accent/20" : ""}`} />
-                {item.count !== undefined && item.count > 0 && (
-                  <span className="absolute -top-1 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[9px] font-bold text-accent-foreground shadow-xs">
-                    {item.count}
-                  </span>
-                )}
               </div>
               <span className="text-[10px] font-medium leading-none">{item.name}</span>
             </Link>
