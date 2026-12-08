@@ -102,7 +102,7 @@ export function CoffeeProductsSection() {
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-brand-cream pt-20 pb-16 md:pt-28 md:pb-20">
+    <section className="relative w-full overflow-hidden bg-brand-cream pt-20 pb-6 md:pt-28 md:pb-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full border border-brand-gold/20"
