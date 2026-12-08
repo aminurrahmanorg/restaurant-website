@@ -65,16 +65,18 @@ export function CoffeeProductsSection() {
       translationRequests.current.add(product.id);
       void fetch(`/api/translate-product-name?text=${encodeURIComponent(product.name)}`)
         .then(async (response) => {
+          if (response.status === 502) return null;
           if (!response.ok) {
             throw new Error(`Product name translation failed (${response.status})`);
           }
           return (await response.json()) as { translated?: string };
         })
-        .then(({ translated }) => {
-          if (translated?.trim()) {
+        .then((result) => {
+          const translated = result?.translated?.trim();
+          if (translated) {
             setTranslatedNames((previous) => ({
               ...previous,
-              [product.id]: translated.trim(),
+              [product.id]: translated,
             }));
           }
         })

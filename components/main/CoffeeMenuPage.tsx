@@ -29,6 +29,7 @@ const [translatedNames, setTranslatedNames] = useState<Record<string, string>>({
     missing.forEach(async (p: any) => {
       try {
         const res = await fetch(`/api/translate-product-name?text=${encodeURIComponent(p.name)}`);
+        if (res.status === 502) return;
         if (!res.ok) {
           throw new Error(`Product name translation failed (${res.status})`);
         }

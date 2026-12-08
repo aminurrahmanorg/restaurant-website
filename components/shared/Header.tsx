@@ -92,22 +92,24 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[85vw] max-w-xs border-white/10 bg-brand-forest text-white">
               <div className="flex flex-col gap-5 pt-8">
-                {NAV_LINKS.map((link) => (
-                  <SheetClose asChild key={link.key}>
-                    <Link href={link.href} className="text-base font-semibold uppercase tracking-wide text-white hover:text-brand-gold">
-                      {t(link.key)}
-                    </Link>
-                  </SheetClose>
-                ))}
-                <select
-                  aria-label="Website language"
-                  value={lang}
-                  onChange={(event) => setLang(event.target.value === "ar" ? "ar" : "en")}
-                  className="self-start rounded border border-white/20 bg-brand-forest px-3 py-2 text-sm font-medium text-white hover:bg-white/10"
-                >
-                  <option value="en">English</option>
-                  <option value="ar">العربية</option>
-                </select>
+                <div className="flex flex-col gap-5 px-5">
+                  {NAV_LINKS.map((link) => (
+                    <SheetClose asChild key={link.key}>
+                      <Link href={link.href} className="rounded-lg px-2 py-2 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/5 hover:text-brand-gold">
+                        {t(link.key)}
+                      </Link>
+                    </SheetClose>
+                  ))}
+                  <select
+                    aria-label="Website language"
+                    value={lang}
+                    onChange={(event) => setLang(event.target.value === "ar" ? "ar" : "en")}
+                    className="self-start rounded border border-white/20 bg-brand-forest px-3 py-2 text-sm font-medium text-white hover:bg-white/10"
+                  >
+                    <option value="en">English</option>
+                    <option value="ar">العربية</option>
+                  </select>
+                </div>
                 <div className="mt-2 flex flex-col gap-4 border-t border-white/10 pt-5">
                   <SheetClose asChild>
                     <Link href="/checkout" className="bg-brand-gold px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-brand-forest hover:bg-brand-gold-light">

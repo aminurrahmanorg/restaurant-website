@@ -269,7 +269,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
             <button
               type="button"
               onClick={prevSlide}
-              className="absolute left-4 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102c24]/55 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-[#dfbd78] hover:bg-[#102c24]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78] sm:left-7 sm:h-12 sm:w-12 lg:top-1/2 lg:-translate-y-1/2"
+              className="absolute left-4 top-6 z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102c24]/55 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-[#dfbd78] hover:bg-[#102c24]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78] sm:left-7 sm:h-12 sm:w-12 md:flex lg:top-1/2 lg:-translate-y-1/2"
               aria-label="Previous Slide"
             >
               <ChevronLeft className="h-6 w-6" />
@@ -277,7 +277,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
             <button
               type="button"
               onClick={nextSlide}
-              className="absolute right-4 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102c24]/55 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-[#dfbd78] hover:bg-[#102c24]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78] sm:right-7 sm:h-12 sm:w-12 lg:top-1/2 lg:-translate-y-1/2"
+              className="absolute right-4 top-6 z-20 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102c24]/55 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-[#dfbd78] hover:bg-[#102c24]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78] sm:right-7 sm:h-12 sm:w-12 md:flex lg:top-1/2 lg:-translate-y-1/2"
               aria-label="Next Slide"
             >
               <ChevronRight className="h-6 w-6" />
