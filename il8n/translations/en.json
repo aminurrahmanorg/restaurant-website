@@ -348,8 +348,16 @@
       "locationMissing": "Location details will appear here once they're available."
     },
     "menu": {
-      "title": "Our Coffee & Cafe Menu",
-      "description": "Handcrafted espresso, fresh-roasted brews, and artisanal cafe treats prepared daily.",
+      "eyebrow": "Our Menu",
+      "title": "Discover Our Delicious Menu",
+      "description": "From rich coffee to tasty treats, enjoy every sip and bite.",
+      "explore": "Order Now",
+      "heroNote": "Made for your coffee moment",
+      "categoriesLabel": "Browse menu categories",
+      "scrollCategoriesPrevious": "Scroll categories backward",
+      "scrollCategoriesNext": "Scroll categories forward",
+      "sortLabel": "Sort menu items",
+      "showing": "Showing {{visible}} of {{total}} items",
       "all": "All",
       "searchPlaceholder": "Search coffee, espresso, snacks...",
       "featured": "Featured",

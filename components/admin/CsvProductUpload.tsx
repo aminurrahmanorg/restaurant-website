@@ -43,6 +43,11 @@ interface UploadResult {
   errors: string[];
 }
 
+interface CsvCategoryResolution {
+  categoryIds: Map<string, string>;
+  failures: Map<string, string>;
+}
+
 function parseCsvLine(line: string): string[] {
   const result: string[] = [];
   let current = "";
@@ -111,11 +116,82 @@ function downloadSampleCsv() {
   URL.revokeObjectURL(url);
 }
 
+async function resolveCsvCategories(
+  supabase: ReturnType<typeof createClient>,
+  rows: CsvRow[],
+): Promise<CsvCategoryResolution> {
+  const { data: categories, error } = await supabase
+    .from("categories")
+    .select("id, name");
+  if (error) throw error;
+
+  const categoryIds = new Map(
+    (categories || []).map((category) => [
+      category.name.trim().toLowerCase(),
+      category.id,
+    ]),
+  );
+  const categoriesToCreate = new Map<
+    string,
+    { name: string; image: string }
+  >();
+  const failures = new Map<string, string>();
+  const fallbackCategoryImage =
+    rows
+      .flatMap((row) => row.images?.split("|") || [])
+      .map((image) => image.trim())
+      .find(Boolean) ||
+    "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80";
+
+  for (const row of rows) {
+    const name = row.category_name?.trim();
+    if (!name) continue;
+
+    const key = name.toLowerCase();
+    if (categoryIds.has(key)) continue;
+
+    const image =
+      row.images
+        ?.split("|")
+        .map((value) => value.trim())
+        .find(Boolean) || "";
+    const existing = categoriesToCreate.get(key);
+    if (existing) {
+      if (!existing.image && image) existing.image = image;
+    } else {
+      categoriesToCreate.set(key, { name, image });
+    }
+  }
+
+  for (const [key, category] of categoriesToCreate) {
+    const { data: createdCategory, error: categoryError } = await supabase
+      .from("categories")
+      .insert({
+        name: category.name,
+        slug: `skilltax-${generateSlug(category.name)}`,
+        image: category.image || fallbackCategoryImage,
+      })
+      .select("id")
+      .single();
+
+    if (categoryError) {
+      failures.set(key, categoryError.message);
+    } else {
+      categoryIds.set(key, createdCategory.id);
+    }
+  }
+
+  return { categoryIds, failures };
+}
+
 export function CsvProductUpload() {
   const [isOpen, setIsOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<UploadResult | null>(null);
+  const [resultAction, setResultAction] = useState<"import" | "categories">(
+    "import",
+  );
   const [preview, setPreview] = useState<CsvRow[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
@@ -149,71 +225,21 @@ export function CsvProductUpload() {
 
     setUploading(true);
     setProgress(0);
+    setResultAction("import");
     const errors: string[] = [];
     let success = 0;
 
-    const { data: categories, error: categoriesError } = await supabase
-      .from("categories")
-      .select("id, name");
-    if (categoriesError) {
-      const message = `Unable to load categories: ${categoriesError.message}`;
+    let categoryResolution: CsvCategoryResolution;
+    try {
+      categoryResolution = await resolveCsvCategories(supabase, preview);
+    } catch (error) {
+      const message = `Unable to load categories: ${
+        error instanceof Error ? error.message : String(error)
+      }`;
       setResult({ success: 0, failed: preview.length, errors: [message] });
       setUploading(false);
       toast.error(message);
       return;
-    }
-
-    const catMap = new Map(
-      (categories || []).map((c) => [c.name.trim().toLowerCase(), c.id]),
-    );
-    const categoriesToCreate = new Map<
-      string,
-      { name: string; image: string }
-    >();
-    const categoryFailures = new Map<string, string>();
-    const fallbackCategoryImage =
-      preview
-        .flatMap((row) => row.images?.split("|") || [])
-        .map((image) => image.trim())
-        .find(Boolean) ||
-      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80";
-
-    for (const row of preview) {
-      const name = row.category_name?.trim();
-      if (!name) continue;
-
-      const key = name.toLowerCase();
-      if (catMap.has(key)) continue;
-
-      const image =
-        row.images
-          ?.split("|")
-          .map((value) => value.trim())
-          .find(Boolean) || "";
-      const existing = categoriesToCreate.get(key);
-      if (existing) {
-        if (!existing.image && image) existing.image = image;
-      } else {
-        categoriesToCreate.set(key, { name, image });
-      }
-    }
-
-    for (const [key, category] of categoriesToCreate) {
-      const { data: createdCategory, error: categoryError } = await supabase
-        .from("categories")
-        .insert({
-          name: category.name,
-          slug: `skilltax-${generateSlug(category.name)}`,
-          image: category.image || fallbackCategoryImage,
-        })
-        .select("id")
-        .single();
-
-      if (categoryError) {
-        categoryFailures.set(key, categoryError.message);
-      } else {
-        catMap.set(key, createdCategory.id);
-      }
     }
 
     for (let i = 0; i < preview.length; i++) {
@@ -239,11 +265,14 @@ export function CsvProductUpload() {
       const stock = row.stock ? parseInt(row.stock) : 0;
       const categoryName = row.category_name?.trim();
       const categoryKey = categoryName?.toLowerCase();
-      const categoryId = categoryKey ? catMap.get(categoryKey) || null : null;
+      const categoryId = categoryKey
+        ? categoryResolution.categoryIds.get(categoryKey) || null
+        : null;
 
       if (categoryKey && !categoryId) {
         const reason =
-          categoryFailures.get(categoryKey) || "Category could not be created";
+          categoryResolution.failures.get(categoryKey) ||
+          "Category could not be created";
         errors.push(
           `Row ${rowNum}: Category "${categoryName}" could not be created: ${reason}`,
         );
@@ -300,11 +329,117 @@ export function CsvProductUpload() {
     }
   };
 
+  const handleAssignCategories = async () => {
+    if (preview.length === 0) return;
+
+    setUploading(true);
+    setProgress(0);
+    setResult(null);
+    setResultAction("categories");
+    const errors: string[] = [];
+    let success = 0;
+
+    try {
+      const supabase = createClient();
+      const { categoryIds, failures } = await resolveCsvCategories(
+        supabase,
+        preview,
+      );
+      const rowsByCategory = new Map<string, { id: string; skus: string[] }>();
+
+      preview.forEach((row, index) => {
+        const rowNum = index + 2;
+        const sku = row.sku?.trim();
+        const categoryKey = row.category_name?.trim().toLowerCase();
+        if (!sku) {
+          errors.push(`Row ${rowNum}: Missing SKU`);
+          return;
+        }
+        if (!categoryKey) {
+          errors.push(`Row ${rowNum}: Missing category_name`);
+          return;
+        }
+
+        const categoryId = categoryIds.get(categoryKey);
+        if (!categoryId) {
+          errors.push(
+            `Row ${rowNum}: Category "${row.category_name}" could not be created: ${
+              failures.get(categoryKey) || "Category could not be created"
+            }`,
+          );
+          return;
+        }
+
+        const group = rowsByCategory.get(categoryKey);
+        if (group) {
+          group.skus.push(sku);
+        } else {
+          rowsByCategory.set(categoryKey, { id: categoryId, skus: [sku] });
+        }
+      });
+
+      for (const [categoryKey, group] of rowsByCategory) {
+        const skus = [...new Set(group.skus)];
+        const { data: products, error: lookupError } = await supabase
+          .from("products")
+          .select("sku")
+          .in("sku", skus);
+        if (lookupError) {
+          errors.push(
+            `Category "${categoryKey}": Unable to find matching products: ${lookupError.message}`,
+          );
+          continue;
+        }
+
+        const matchedSkus = (products || []).map((product) => product.sku);
+        const matchedSet = new Set(matchedSkus);
+        for (const sku of skus) {
+          if (!matchedSet.has(sku)) {
+            errors.push(`SKU "${sku}" was not found; category was not assigned`);
+          }
+        }
+        if (matchedSkus.length === 0) continue;
+
+        const { error: updateError } = await supabase
+          .from("products")
+          .update({ category_id: group.id })
+          .in("sku", matchedSkus);
+        if (updateError) {
+          errors.push(
+            `Category "${categoryKey}": Unable to assign matching products: ${updateError.message}`,
+          );
+          continue;
+        }
+        success += matchedSkus.length;
+      }
+
+      setResult({ success, failed: errors.length, errors });
+      if (success > 0) {
+        queryClient.invalidateQueries({ queryKey: ["products"] });
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+        queryClient.invalidateQueries({ queryKey: ["menu_products"] });
+        toast.success(`Categories updated for ${success} product(s)`);
+      }
+      if (errors.length > 0) {
+        toast.error(`${errors.length} CSV row(s) could not be categorized`);
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unexpected category sync error";
+      console.error("Unable to assign CSV product categories.", error);
+      setResult({ success, failed: errors.length + 1, errors: [...errors, message] });
+      toast.error(message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleClose = () => {
     setIsOpen(false);
     setPreview([]);
     setResult(null);
     setProgress(0);
+    setResultAction("import");
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -413,22 +548,46 @@ export function CsvProductUpload() {
 
               {uploading && (
                 <div className="mt-3">
-                  <Progress value={progress} className="h-2" />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Importing... {progress}%
-                  </p>
+                  {resultAction === "import" ? (
+                    <>
+                      <Progress value={progress} className="h-2" />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Importing... {progress}%
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Assigning categories by SKU...
+                    </p>
+                  )}
                 </div>
               )}
 
-              <Button
-                className="btn-accent mt-3 w-full"
-                onClick={handleUpload}
-                disabled={uploading}
-              >
-                {uploading
-                  ? "Importing..."
-                  : `Import ${preview.length} Product(s)`}
-              </Button>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <Button
+                  className="btn-accent w-full"
+                  onClick={handleUpload}
+                  disabled={uploading}
+                >
+                  {uploading && resultAction === "import"
+                    ? "Importing..."
+                    : `Import ${preview.length} Product(s)`}
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleAssignCategories}
+                  disabled={uploading}
+                >
+                  {uploading && resultAction === "categories"
+                    ? "Assigning..."
+                    : "Assign Categories Only"}
+                </Button>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Category-only assignment matches existing products by SKU and
+                does not change prices, stock, or other product details.
+              </p>
             </div>
           )}
 
@@ -437,7 +596,11 @@ export function CsvProductUpload() {
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <span>{result.success} imported successfully</span>
+                <span>
+                  {resultAction === "categories"
+                    ? `Categories assigned to ${result.success} product(s)`
+                    : `${result.success} imported successfully`}
+                </span>
               </div>
               {result.failed > 0 && (
                 <>
