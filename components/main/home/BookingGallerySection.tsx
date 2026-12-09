@@ -71,7 +71,7 @@ export function BookingGallerySection() {
   const safeIndex = total > 0 ? activeIndex % total : 0;
 
   return (
-    <section className="relative mt-0 w-full overflow-hidden bg-brand-cream pt-8 pb-20 md:mt-8 md:pt-20 md:pb-28">
+    <section className="relative mt-0 w-full overflow-hidden bg-brand-cream pt-8 pb-16 md:mt-0 md:pt-12 md:pb-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 -top-32 h-96 w-96 rounded-full border border-brand-gold/20"

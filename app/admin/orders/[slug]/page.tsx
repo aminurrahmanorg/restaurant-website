@@ -14,11 +14,15 @@ import { format } from "date-fns";
 import {
   ArrowLeft,
   CheckCircle,
+  CreditCard,
   FileText,
   Loader2,
+  MapPin,
   MessageCircle,
+  Package,
   Printer,
   Send,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -56,19 +60,19 @@ export default function AdminOrderDetails() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-brand-gold/25 text-brand-forest";
       case "confirmed":
-        return "bg-teal-100 text-teal-800";
+        return "bg-brand-forest text-brand-gold-light";
       case "processing":
-        return "bg-blue-100 text-blue-800";
+        return "bg-brand-forest/10 text-brand-forest";
       case "shipped":
-        return "bg-purple-100 text-purple-800";
+        return "bg-brand-cream-soft text-brand-muted";
       case "delivered":
-        return "bg-green-100 text-green-800";
+        return "bg-brand-forest text-white";
       case "cancelled":
-        return "bg-red-100 text-red-800";
+        return "bg-red-50 text-red-700";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-brand-cream-soft text-brand-muted";
     }
   };
 
@@ -241,17 +245,20 @@ export default function AdminOrderDetails() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-gold-dark" />
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-muted-foreground mb-4">Order not found</p>
-        <Button onClick={() => router.push("/admin/orders")}>
+      <div className="mx-auto max-w-lg rounded-2xl border border-brand-forest/10 bg-white p-10 text-center shadow-sm">
+        <p className="mb-4 text-brand-muted">Order not found</p>
+        <Button
+          className="bg-brand-forest text-brand-gold-light hover:bg-brand-forest-soft"
+          onClick={() => router.push("/admin/orders")}
+        >
           <ArrowLeft className="h-4 w-4 mr-2" /> Back to Orders
         </Button>
       </div>
@@ -259,27 +266,38 @@ export default function AdminOrderDetails() {
   }
 
   return (
-    <div>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
+    <div className="space-y-6">
+      <section className="flex flex-col gap-4 rounded-2xl border border-brand-forest/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => router.push("/admin/orders")}
+            aria-label="Back to orders"
+            className="h-10 w-10 shrink-0 rounded-xl border border-brand-forest/10 bg-brand-cream text-brand-forest hover:bg-brand-gold/25 hover:text-brand-forest"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="size-5" />
           </Button>
-          <div>
-            <h1 className="text-2xl font-bold">{order.order_number}</h1>
-            <p className="text-sm text-muted-foreground">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-gold-dark">
+              Order details
+            </p>
+            <h1 className="mt-0.5 truncate text-xl font-semibold tracking-tight text-brand-forest sm:text-2xl">
+              {order.order_number}
+            </h1>
+            <p className="mt-1 text-xs text-brand-muted sm:text-sm">
               {format(new Date(order.created_at), "MMMM dd, yyyy · hh:mm a")}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-col gap-1.5 sm:w-44">
+          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-brand-muted">
+            Order status
+          </span>
           <Select value={order.status} onValueChange={handleStatusChange}>
-            <SelectTrigger className={`w-40 ${getStatusColor(order.status)}`}>
+            <SelectTrigger
+              className={`h-11 w-full rounded-xl border-brand-forest/10 font-semibold capitalize shadow-none ${getStatusColor(order.status)}`}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-popover z-50">
@@ -291,15 +309,21 @@ export default function AdminOrderDetails() {
             </SelectContent>
           </Select>
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left column */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Order Items */}
-          <div className="bg-card rounded-xl border border-border p-6">
-            <h2 className="font-semibold mb-4">Order Items</h2>
-            <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.9fr)] xl:gap-6">
+        <div className="min-w-0 space-y-5 xl:space-y-6">
+          <section className="overflow-hidden rounded-2xl border border-brand-forest/10 bg-white shadow-sm">
+            <div className="flex items-center gap-3 border-b border-brand-forest/10 px-5 py-4 sm:px-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-cream text-brand-forest">
+                <Package className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-semibold text-brand-forest">Order items</h2>
+                <p className="mt-0.5 text-xs text-brand-muted">Products and order total</p>
+              </div>
+            </div>
+            <div className="space-y-4 p-4 sm:p-6">
               {Object.values(
                 order.order_items?.reduce((acc: any, item: any) => {
                   const color = item.variant_info?.color || "";
@@ -330,85 +354,91 @@ export default function AdminOrderDetails() {
                   return acc;
                 }, {}) || {}
               ).map((item: any) => (
-                <div key={item.id || item.product_id} className="flex gap-4 items-center border-b border-border/50 pb-4 last:border-0 last:pb-0">
+                <div key={item.id || item.product_id} className="flex items-center gap-3 rounded-xl border border-brand-forest/[0.08] bg-white p-3 sm:gap-4 sm:p-4">
                   <Image
                     src={item.product_image || "/placeholder.svg"}
                     alt={item.product_name}
                     height={56}
                     width={56}
-                    className="w-14 h-14 rounded-lg object-cover bg-secondary"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-brand-forest/10 bg-brand-cream object-cover"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm">
+                    <p className="truncate text-sm font-semibold text-brand-forest">
                       {item.product_name}
                     </p>
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       {item.variant_info?.color && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs">
-                          <span className="font-medium text-muted-foreground">Color:</span>
-                          <span className="font-semibold">{item.variant_info.color}</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-brand-cream px-2.5 py-1 text-[11px]">
+                          <span className="font-medium text-brand-muted">Color:</span>
+                          <span className="font-semibold text-brand-forest">{item.variant_info.color}</span>
                         </span>
                       )}
                       {item.variant_info?.fabric && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs">
-                          <span className="font-medium text-muted-foreground">Fabric:</span>
-                          <span className="font-semibold">{item.variant_info.fabric}</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-brand-cream px-2.5 py-1 text-[11px]">
+                          <span className="font-medium text-brand-muted">Fabric:</span>
+                          <span className="font-semibold text-brand-forest">{item.variant_info.fabric}</span>
                         </span>
                       )}
                     </div>
                     {item.grouped_sizes?.length > 0 && (
-                      <div className="mt-1.5 text-xs flex flex-wrap items-center gap-1">
-                        <span className="text-muted-foreground font-medium">Sizes:</span>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs">
+                        <span className="font-medium text-brand-muted">Sizes:</span>
                         {item.grouped_sizes.map((s: any, idx: number) => (
-                          <span key={idx} className="font-bold text-foreground">
-                            {s.size} <span className="text-muted-foreground font-normal">({s.qty})</span>{idx < item.grouped_sizes.length - 1 ? ", " : ""}
+                          <span key={idx} className="font-bold text-brand-forest">
+                            {s.size} <span className="font-normal text-brand-muted">({s.qty})</span>{idx < item.grouped_sizes.length - 1 ? ", " : ""}
                           </span>
                         ))}
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="mt-1 text-xs text-brand-muted">
                       {formatCurrency(item.price)} × {item.total_quantity}
                     </p>
                   </div>
-                  <p className="font-bold text-sm">
+                  <p className="shrink-0 text-sm font-bold text-brand-forest">
                     {formatCurrency(item.group_total_price)}
                   </p>
                 </div>
               ))}
-            </div>
 
-            {/* Totals */}
-            <div className="border-t border-border mt-4 pt-4 space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">
+              <div className="space-y-2 rounded-xl bg-brand-cream/75 p-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-brand-muted">
                   {t("cart.subtotal")}
-                </span>
-                <span>{formatCurrency(order.subtotal)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">
+                  </span>
+                  <span className="font-medium text-brand-forest">{formatCurrency(order.subtotal)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-brand-muted">
                   {t("cart.shipping")}
-                </span>
-                <span>{formatCurrency(order.shipping_cost)}</span>
-              </div>
-              <div className="flex justify-between font-semibold text-base pt-2 border-t border-border">
-                <span>{t("cart.total")}</span>
-                <span>{formatCurrency(order.total)}</span>
+                  </span>
+                  <span className="font-medium text-brand-forest">{formatCurrency(order.shipping_cost)}</span>
+                </div>
+                <div className="flex justify-between border-t border-brand-forest/10 pt-3 text-base font-semibold">
+                  <span className="text-brand-forest">{t("cart.total")}</span>
+                  <span className="text-brand-forest">{formatCurrency(order.total)}</span>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Payment Info */}
-          <div className="bg-card rounded-xl border border-border p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold">Payment Info</h2>
+          <section className="rounded-2xl border border-brand-forest/10 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-cream text-brand-forest">
+                  <CreditCard className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="font-semibold text-brand-forest">Payment info</h2>
+                  <p className="mt-0.5 text-xs text-brand-muted">Payment method and balance</p>
+                </div>
+              </div>
               <span
-                className={`inline-block px-2.5 py-1 rounded text-xs font-medium ${
+                className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${
                   order.payment_status === "paid"
-                    ? "bg-green-100 text-green-800"
+                    ? "bg-brand-forest text-white"
                     : order.payment_status === "partial_paid"
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-red-100 text-red-800"
+                      ? "bg-brand-gold/30 text-brand-forest"
+                      : "bg-brand-cream-soft text-brand-muted"
                 }`}
               >
                 {order.payment_status === "paid"
@@ -420,35 +450,35 @@ export default function AdminOrderDetails() {
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-muted-foreground">Method</span>
-                <p className="font-medium">
+                <span className="text-xs font-medium text-brand-muted">Method</span>
+                <p className="mt-1 font-semibold text-brand-forest">
                   {order.payment_method_name || order.payment_method}
                 </p>
               </div>
               <div>
-                <span className="text-muted-foreground">Shipping Method</span>
-                <p className="font-medium">{order.shipping_method}</p>
+                <span className="text-xs font-medium text-brand-muted">Shipping method</span>
+                <p className="mt-1 font-semibold text-brand-forest">{order.shipping_method}</p>
               </div>
               {(order.paid_amount > 0 || order.due_amount > 0) && (
                 <>
                   <div>
-                    <span className="text-muted-foreground">Paid</span>
-                    <p className="font-medium">
+                    <span className="text-xs font-medium text-brand-muted">Paid</span>
+                    <p className="mt-1 font-semibold text-brand-forest">
                       {formatCurrency(order.paid_amount)}
                     </p>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Due</span>
-                    <p className="font-medium">
+                    <span className="text-xs font-medium text-brand-muted">Due</span>
+                    <p className="mt-1 font-semibold text-brand-forest">
                       {formatCurrency(order.due_amount)}
                     </p>
                   </div>
                 </>
               )}
               {order.transaction_id && (
-                <div className="col-span-2">
-                  <span className="text-muted-foreground">Transaction ID</span>
-                  <p className="font-medium font-mono">
+                <div className="col-span-2 rounded-xl bg-brand-cream/75 p-3">
+                  <span className="text-xs font-medium text-brand-muted">Transaction ID</span>
+                  <p className="mt-1 break-all font-mono font-medium text-brand-forest">
                     {order.transaction_id}
                   </p>
                 </div>
@@ -458,32 +488,28 @@ export default function AdminOrderDetails() {
               <Button
                 size="sm"
                 variant="outline"
-                className="mt-4 gap-2"
+                className="mt-5 h-10 gap-2 rounded-xl border-brand-forest/15 bg-brand-cream text-brand-forest hover:bg-brand-forest hover:text-brand-gold-light"
                 onClick={markAsPaid}
               >
                 <CheckCircle className="h-4 w-4" />
                 Mark as Paid
               </Button>
             )}
-          </div>
+          </section>
 
-          {/* Courier Section */}
-          <div className="bg-card rounded-xl border border-border p-6">
-            <OrderCourierSection
-              order={order}
-              onPrintLabel={() =>
-                setPrintModal({ open: true, type: "courier-label" })
-              }
-            />
-          </div>
+          <OrderCourierSection
+            order={order}
+            onPrintLabel={() =>
+              setPrintModal({ open: true, type: "courier-label" })
+            }
+          />
 
-          {/* Meta Purchase Event */}
           {order.status === "confirmed" && (
-            <div className="bg-card rounded-xl border border-border p-6">
+            <section className="rounded-2xl border border-brand-forest/10 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="font-semibold text-sm">Meta Purchase Event</h2>
-                  <p className="text-xs text-muted-foreground">
+                  <h2 className="text-sm font-semibold text-brand-forest">Meta Purchase Event</h2>
+                  <p className="mt-1 text-xs text-brand-muted">
                     {order.fb_purchase_sent
                       ? "✅ Purchase event already sent"
                       : "⚠️ Purchase event not sent yet"}
@@ -493,69 +519,77 @@ export default function AdminOrderDetails() {
                   size="sm"
                   variant={order.fb_purchase_sent ? "outline" : "default"}
                   onClick={sendPurchaseEvent}
-                  className="gap-2"
+                  className={`gap-2 rounded-xl ${order.fb_purchase_sent ? "border-brand-forest/15 text-brand-forest hover:bg-brand-cream" : "bg-brand-forest text-brand-gold-light hover:bg-brand-forest-soft"}`}
                 >
                   <Send className="h-4 w-4" />
                   {order.fb_purchase_sent ? "Resend" : "Send"} Purchase Event
                 </Button>
               </div>
-            </div>
+            </section>
           )}
         </div>
 
-        {/* Right column */}
-        <div className="space-y-6">
-          {/* Customer Info */}
-          <div className="bg-card rounded-xl border border-border p-6">
-            <h2 className="font-semibold mb-4">Customer</h2>
+        <aside className="min-w-0 space-y-5 xl:space-y-6">
+          <section className="rounded-2xl border border-brand-forest/10 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-cream text-brand-forest">
+                <UserRound className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-semibold text-brand-forest">Customer</h2>
+                <p className="mt-0.5 text-xs text-brand-muted">Contact information</p>
+              </div>
+            </div>
             <div className="space-y-3 text-sm">
               <div>
-                <span className="text-muted-foreground">Name</span>
-                <p className="font-medium">{order.customer_name}</p>
+                <span className="text-xs font-medium text-brand-muted">Name</span>
+                <p className="mt-1 font-semibold text-brand-forest">{order.customer_name}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">Phone</span>
+                <span className="text-xs font-medium text-brand-muted">Phone</span>
                 <a
                   href={`tel:${order.customer_phone}`}
-                  className="block font-medium text-primary hover:underline"
+                  className="mt-1 block font-semibold text-brand-forest hover:text-brand-gold-dark hover:underline"
                 >
                   {order.customer_phone}
                 </a>
               </div>
               {order.customer_email && (
                 <div>
-                  <span className="text-muted-foreground">Email</span>
-                  <p className="font-medium">{order.customer_email}</p>
+                  <span className="text-xs font-medium text-brand-muted">Email</span>
+                  <p className="mt-1 break-all font-medium text-brand-forest">{order.customer_email}</p>
                 </div>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Shipping Address */}
-          <div className="bg-card rounded-xl border border-border p-6">
-            <h2 className="font-semibold mb-4">Shipping Address</h2>
-            <p className="text-sm">{order.shipping_address}</p>
+          <section className="rounded-2xl border border-brand-forest/10 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-cream text-brand-forest">
+                <MapPin className="h-5 w-5" />
+              </span>
+              <h2 className="font-semibold text-brand-forest">Shipping address</h2>
+            </div>
+            <p className="text-sm leading-6 text-brand-forest">{order.shipping_address}</p>
             {order.shipping_city && order.shipping_city !== "-" && (
-              <p className="text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-brand-muted">
                 {order.shipping_city}
               </p>
             )}
-          </div>
+          </section>
 
-          {/* Notes */}
           {order.notes && (
-            <div className="bg-card rounded-xl border border-border p-6">
-              <h2 className="font-semibold mb-2">Notes</h2>
-              <p className="text-sm text-muted-foreground">{order.notes}</p>
-            </div>
+            <section className="rounded-2xl border border-brand-gold/50 bg-brand-cream/65 p-5 sm:p-6">
+              <h2 className="mb-2 text-sm font-semibold text-brand-forest">Order notes</h2>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-brand-muted">{order.notes}</p>
+            </section>
           )}
 
-          {/* Print Actions */}
-          <div className="bg-card rounded-xl border border-border p-6 space-y-3">
-            <h2 className="font-semibold mb-2">Print</h2>
+          <section className="space-y-3 rounded-2xl border border-brand-forest/10 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="mb-3 font-semibold text-brand-forest">Print documents</h2>
             <Button
               variant="outline"
-              className="w-full justify-start gap-2"
+              className="h-10 w-full justify-start gap-2 rounded-xl border-brand-forest/10 bg-brand-cream/55 text-brand-forest hover:border-brand-forest/20 hover:bg-brand-forest hover:text-brand-gold-light"
               onClick={() => setPrintModal({ open: true, type: "invoice" })}
             >
               <FileText className="h-4 w-4" />
@@ -563,7 +597,7 @@ export default function AdminOrderDetails() {
             </Button>
             <Button
               variant="outline"
-              className="w-full justify-start gap-2"
+              className="h-10 w-full justify-start gap-2 rounded-xl border-brand-forest/10 bg-brand-cream/55 text-brand-forest hover:border-brand-forest/20 hover:bg-brand-forest hover:text-brand-gold-light"
               onClick={() =>
                 setPrintModal({ open: true, type: "courier-slip" })
               }
@@ -571,12 +605,14 @@ export default function AdminOrderDetails() {
               <Printer className="h-4 w-4" />
               Print Courier Slip
             </Button>
-          </div>
+          </section>
 
-          {/* WhatsApp Status */}
-          <div className="bg-card rounded-xl border border-border p-6">
-            <h2 className="font-semibold mb-3">Send Status via WhatsApp</h2>
-            <p className="text-xs text-muted-foreground mb-3">
+          <section className="rounded-2xl border border-brand-forest/10 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-3 flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 text-brand-forest" />
+              <h2 className="font-semibold text-brand-forest">Send status via WhatsApp</h2>
+            </div>
+            <p className="mb-4 text-xs leading-5 text-brand-muted">
               Send current order status ({order.status}) to{" "}
               {order.customer_name} on WhatsApp
             </p>
@@ -587,8 +623,8 @@ export default function AdminOrderDetails() {
               <MessageCircle className="h-4 w-4" />
               Send on WhatsApp
             </Button>
-          </div>
-        </div>
+          </section>
+        </aside>
       </div>
 
       {/* Print Modal */}

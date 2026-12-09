@@ -58,25 +58,25 @@ export function OrderCourierSection({
     switch (status) {
       case "created":
         return (
-          <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+          <Badge variant="secondary" className="border-0 bg-brand-forest/10 text-brand-forest">
             Created
           </Badge>
         );
       case "pending":
         return (
-          <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+          <Badge variant="secondary" className="border-0 bg-brand-gold/25 text-brand-forest">
             Pending
           </Badge>
         );
       case "in_transit":
         return (
-          <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+          <Badge variant="secondary" className="border-0 bg-brand-cream-soft text-brand-muted">
             In Transit
           </Badge>
         );
       case "delivered":
         return (
-          <Badge variant="secondary" className="bg-green-100 text-green-800">
+          <Badge variant="secondary" className="border-0 bg-brand-forest text-white">
             Delivered
           </Badge>
         );
@@ -140,17 +140,17 @@ export function OrderCourierSection({
 
   if (!settings?.enabled) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Truck className="h-5 w-5" />
+      <Card className="overflow-hidden rounded-2xl border-brand-forest/10 bg-white shadow-sm">
+        <CardHeader className="border-b border-brand-forest/10">
+          <CardTitle className="flex items-center gap-2 text-lg text-brand-forest">
+            <Truck className="h-5 w-5 text-brand-gold-dark" />
             Courier
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-4 text-muted-foreground">
-            <AlertCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p>Courier integration is not configured.</p>
+          <div className="rounded-xl bg-brand-cream/70 px-4 py-6 text-center text-brand-muted">
+            <AlertCircle className="mx-auto mb-2 h-8 w-8 text-brand-gold-dark/70" />
+            <p className="font-medium text-brand-forest">Courier integration is not configured.</p>
             <p className="text-sm">
               Go to Settings → Courier to set up Steadfast.
             </p>
@@ -162,10 +162,10 @@ export function OrderCourierSection({
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Truck className="h-5 w-5" />
+      <Card className="overflow-hidden rounded-2xl border-brand-forest/10 bg-white shadow-sm">
+        <CardHeader className="border-b border-brand-forest/10">
+          <CardTitle className="flex items-center gap-2 text-lg text-brand-forest">
+            <Truck className="h-5 w-5 text-brand-gold-dark" />
             Courier - Steadfast
           </CardTitle>
         </CardHeader>
@@ -213,10 +213,10 @@ export function OrderCourierSection({
           )}
 
           {/* COD Info */}
-          <div className="flex items-center justify-between py-2 px-3 bg-secondary/50 rounded-lg">
-            <span className="text-sm font-medium">COD Amount</span>
+          <div className="flex items-center justify-between rounded-xl bg-brand-cream/75 px-3 py-3">
+            <span className="text-sm font-medium text-brand-forest">COD Amount</span>
             <span
-              className={`font-bold ${isCOD ? "text-orange-600" : "text-green-600"}`}
+              className="font-bold text-brand-forest"
             >
               {isCOD ? `৳${order.total.toFixed(2)}` : "Prepaid (৳0)"}
             </span>
@@ -228,7 +228,7 @@ export function OrderCourierSection({
               <Button
                 onClick={() => openCreateDialog(false)}
                 disabled={createParcel.isPending}
-                className="flex-1"
+                className="flex-1 rounded-xl bg-brand-forest text-brand-gold-light hover:bg-brand-forest-soft"
               >
                 {createParcel.isPending ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -306,7 +306,7 @@ export function OrderCourierSection({
             <div className="flex justify-between text-sm border-t pt-3">
               <span className="text-muted-foreground">COD Amount</span>
               <span
-                className={`font-bold ${isCOD ? "text-orange-600" : "text-green-600"}`}
+                className="font-bold text-brand-forest"
               >
                 {isCOD ? `৳${order.total.toFixed(2)}` : "৳0 (Prepaid)"}
               </span>
@@ -323,6 +323,7 @@ export function OrderCourierSection({
             <Button
               onClick={handleCreateParcel}
               disabled={createParcel.isPending}
+            className="rounded-xl bg-brand-forest text-brand-gold-light hover:bg-brand-forest-soft"
             >
               {createParcel.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />

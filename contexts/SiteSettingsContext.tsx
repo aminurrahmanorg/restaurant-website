@@ -10,11 +10,13 @@ import React, {
   useState,
 } from "react";
 import enTranslations from "../il8n/translations/en.json";
+import arTranslations from "../il8n/translations/ar.json";
 
 type TranslationsType = typeof enTranslations;
 
 const loadedTranslations: Record<string, TranslationsType> = {
   en: enTranslations,
+  ar: arTranslations as unknown as TranslationsType,
 };
 
 // Helper function to convert hex color to HSL string
@@ -364,32 +366,10 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
   const requestedLanguage: "en" | "ar" =
     userLanguagePreference === "ar" || userLanguagePreference === "en"
       ? userLanguagePreference
-      : activeSettings.language === "ar"
-        ? "ar"
-        : "en";
+      : "ar";
   const activeLanguage: "en" | "ar" = isAdminRoute
     ? "en"
     : requestedLanguage;
-
-  const [, setLangLoaded] = useState(0);
-
-  useEffect(() => {
-    if (activeLanguage !== "en" && !loadedTranslations[activeLanguage]) {
-      const loadLang = async () => {
-        try {
-          const mod = await import("../il8n/translations/ar.json");
-
-          if (mod?.default) {
-            loadedTranslations[activeLanguage] = mod.default as unknown as TranslationsType;
-            setLangLoaded((v) => v + 1);
-          }
-        } catch {
-          // Fallback to English on load error
-        }
-      };
-      loadLang();
-    }
-  }, [activeLanguage]);
 
   // Translation function
   const t = useCallback(

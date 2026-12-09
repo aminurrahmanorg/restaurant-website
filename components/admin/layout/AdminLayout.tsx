@@ -26,6 +26,17 @@ export function AdminLayout({ children }: Props) {
     pathname === "/admin/login" || pathname === "/admin/register";
 
   useEffect(() => {
+    const shouldApplyAdminTheme =
+      !isLoginPage && !isLoading && !!user && (isAdmin || isStaff);
+    document.body.classList.toggle(
+      "admin-theme-active",
+      shouldApplyAdminTheme,
+    );
+
+    return () => document.body.classList.remove("admin-theme-active");
+  }, [isAdmin, isLoading, isLoginPage, isStaff, user]);
+
+  useEffect(() => {
     if (!isLoading && !isLoginPage) {
       if (!user) {
         router.replace("/admin/login");
@@ -43,10 +54,10 @@ export function AdminLayout({ children }: Props) {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-screen items-center justify-center bg-brand-cream">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-accent" />
-          <p className="text-xs font-semibold text-muted-foreground animate-pulse">
+          <Loader2 className="h-8 w-8 animate-spin text-brand-gold-dark" />
+          <p className="animate-pulse text-xs font-semibold text-brand-muted">
             Verifying access...
           </p>
         </div>
@@ -90,7 +101,7 @@ export function AdminLayout({ children }: Props) {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-brand-cream">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex sticky top-0 h-screen shrink-0">
         <AdminSidebar />
@@ -98,27 +109,36 @@ export function AdminLayout({ children }: Props) {
 
       <div className="flex flex-col flex-1 min-w-0 min-h-screen">
         {/* Mobile Header */}
-        <div className="lg:hidden sticky top-0 z-50">
-          <div className="h-16 border-b bg-background flex items-center px-4">
+        <div className="sticky top-0 z-50 lg:hidden">
+          <div className="flex h-16 items-center border-b border-white/10 bg-brand-forest px-4 text-white">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button size="icon" variant="ghost">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="text-white hover:bg-white/10 hover:text-brand-gold-light"
+                >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
 
-              <SheetContent side="left" className="p-0 w-[280px]">
+              <SheetContent
+                side="left"
+                className="w-[280px] border-white/10 bg-brand-forest p-0 text-white"
+              >
                 <AdminSidebar mobile closeSidebar={() => setOpen(false)} />
               </SheetContent>
             </Sheet>
 
-            <div className="ml-3 font-bold text-lg">Admin Panel</div>
+            <div className="ml-3 text-sm font-bold tracking-[0.12em] text-brand-gold-light">
+              STORE ADMIN
+            </div>
           </div>
         </div>
 
         <AdminHeader />
 
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

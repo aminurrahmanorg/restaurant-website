@@ -78,8 +78,8 @@ export const metadata: Metadata = {
       "ashmatech-restaurant-website",
     url: siteUrl,
     siteName: "ashmatech-restaurant-website",
-    locale: "en_US",
-    alternateLocale: ["bn_BD"],
+    locale: "ar_SA",
+    alternateLocale: ["en_US"],
     type: "website",
     images: [
       {
@@ -304,7 +304,8 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang="ar"
+      dir="rtl"
       className={`${poppins.variable} ${sora.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning

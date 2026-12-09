@@ -318,6 +318,16 @@
     background: var(--gradient-accent);
   }
 
+  .admin-theme-active .btn-accent {
+    background: var(--color-brand-forest);
+    color: var(--color-brand-gold-light);
+  }
+
+  .admin-theme-active .btn-accent:hover:not(:disabled) {
+    background: var(--color-brand-forest-soft);
+    opacity: 1;
+  }
+
   .btn-outline-accent {
     @apply border-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground transition-all duration-200;
   }

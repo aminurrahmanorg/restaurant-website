@@ -19,7 +19,7 @@ import Link from "next/link";
 import { BookingGallerySection } from "./BookingGallerySection";
 
 // const BestSellers = dynamic(() => import("@/components/main/home/BestSellers").then((m) => m.BestSellers));
-// const CustomerReviews = dynamic(() => import("@/components/main/home/CustomerReviews").then((m) => m.CustomerReviews));
+const CustomerReviews = dynamic(() => import("@/components/main/home/CustomerReviews").then((m) => m.CustomerReviews));
 // const FeaturedProducts = dynamic(() => import("@/components/main/home/FeaturedProducts").then((m) => m.FeaturedProducts));
 const PromoBanners = dynamic(() => import("@/components/main/home/PromoBanners").then((m) => m.PromoBanners));
 const PromoOffers = dynamic(() => import("@/components/main/home/PromoOffers").then((m) => m.PromoOffers));
@@ -96,6 +96,9 @@ export function DefaultHomepage({
         </RevealSection>
         <RevealSection>
           <CoffeeProductsSection />
+        </RevealSection>
+        <RevealSection>
+          <CustomerReviews />
         </RevealSection>
         <RevealSection>
           <BookingGallerySection />
