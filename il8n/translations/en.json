@@ -11,6 +11,7 @@
     "admin": "Admin",
     "loading": "Loading...",
     "error": "Error",
+    "retry": "Retry",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -354,7 +355,9 @@
       "featured": "Featured",
       "priceLowToHigh": "Price: Low to High",
       "priceHighToLow": "Price: High to Low",
-      "noItems": "No menu items found matching your selection."
+      "noItems": "No menu items found matching your selection.",
+      "loadMore": "Load more",
+      "loadError": "Unable to load menu items. Please try again."
     },
     "modal": {
       "freshPrepared": "Freshly prepared to order with our signature beans and artisanal ingredients.",

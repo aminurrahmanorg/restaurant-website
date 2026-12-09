@@ -8,11 +8,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CoffeeProductModal, ModalProduct } from "../products/CoffeeProductModal";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
-const MAX_HOME_PRODUCTS = 15;
+const MAX_HOME_PRODUCTS = 16;
 
 export function CoffeeProductsSection() {
   const { lang } = useLanguage();
-  const { t } = useSiteSettings();
+  const { t, formatCurrency } = useSiteSettings();
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
@@ -321,14 +321,21 @@ export function CoffeeProductsSection() {
                     </div>
 
                     <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-                      <div className="min-h-24">
+                      <div>
                         {product.category?.name && (
                           <span className="mb-2 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-brand-gold-dark sm:text-[10px]">
                             <span className="h-1 w-1 rounded-full bg-brand-gold-dark" />
                             {product.category.name}
                           </span>
                         )}
-                        <h3 className="line-clamp-2 font-serif text-sm font-bold leading-snug text-brand-forest transition-colors group-hover:text-brand-forest-soft sm:text-base">
+                        <h3
+                          title={productName}
+                          className={`font-serif font-bold leading-snug text-brand-forest transition-colors group-hover:text-brand-forest-soft ${
+                            lang === "en"
+                              ? "line-clamp-1 text-[13px] sm:text-sm"
+                              : "line-clamp-2 text-sm sm:text-base"
+                          }`}
+                        >
                           {productName}
                         </h3>
                         {product.short_description && (
@@ -338,14 +345,14 @@ export function CoffeeProductsSection() {
                         )}
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-brand-forest/8 pt-3">
+                      <div className="mt-2 flex items-center justify-between gap-2 border-t border-brand-forest/8 pt-3">
                         <div className="flex min-w-0 items-baseline gap-2">
                           <span className="truncate text-sm font-bold text-brand-forest sm:text-base">
-                            ৳{displayPrice}
+                            {formatCurrency(displayPrice)}
                           </span>
                           {isOnSale && (
                             <span className="text-xs text-brand-muted/60 line-through">
-                              ৳{product.price}
+                              {formatCurrency(product.price)}
                             </span>
                           )}
                         </div>

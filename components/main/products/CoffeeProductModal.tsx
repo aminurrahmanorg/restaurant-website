@@ -20,7 +20,7 @@ interface CoffeeProductModalProps {
 export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps) {
   const { addItem } = useCart();
   const { lang } = useLanguage();
-  const { t } = useSiteSettings();
+  const { t, formatCurrency } = useSiteSettings();
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
 
@@ -110,11 +110,11 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
 
             <div className="text-right shrink-0 pt-1">
               <span className="text-2xl font-bold text-brand-forest">
-                ر.س {displayPrice}
+                {formatCurrency(displayPrice)}
               </span>
               {product.sale_price && product.sale_price < product.price && (
                 <div className="text-xs text-brand-muted/50 line-through">
-                  ৳{product.price}
+                  {formatCurrency(product.price)}
                 </div>
               )}
             </div>
@@ -160,7 +160,8 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest hover:bg-brand-forest-soft text-brand-gold px-6 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 cursor-pointer"
             >
               <span>
-                {t("product.orderNow")} &bull; ৳{displayPrice * quantity}
+                {t("product.orderNow")} &bull;{" "}
+                {formatCurrency(displayPrice * quantity)}
               </span>
               <ArrowRight className="h-4 w-4" />
             </button>

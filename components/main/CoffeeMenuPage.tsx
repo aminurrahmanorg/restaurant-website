@@ -1,7 +1,8 @@
 "use client";
 import { createClient } from "@/utils/supabase/client";
 
-import { useCategories, useProducts } from "@/hooks/useShopData";
+import { Product, useCategories } from "@/hooks/useShopData";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CoffeeProductModal, ModalProduct } from "./products/CoffeeProductModal";
@@ -9,10 +10,15 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { ShopStoryBanner } from "./home/ShopStoryBanner";
 
+interface MenuProductsResponse {
+  products: (Product & { category: Product["category"] | null })[];
+  totalCount: number;
+  hasMore: boolean;
+}
+
 export default function CoffeeMenuPage() {
   const { lang } = useLanguage();
-  const { t } = useSiteSettings();
-  const { data: products = [], isLoading: productsLoading } = useProducts();
+  const { t, formatCurrency } = useSiteSettings();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
@@ -24,6 +30,52 @@ export default function CoffeeMenuPage() {
   >({});
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc">("default");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(
+      () => setDebouncedSearchQuery(searchQuery.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [searchQuery]);
+
+  const menuProductsQuery = useInfiniteQuery({
+    queryKey: [
+      "menu_products",
+      selectedCategoryId,
+      debouncedSearchQuery,
+      sortBy,
+    ],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam, signal }) => {
+      const params = new URLSearchParams({
+        page: String(pageParam),
+        sortBy,
+      });
+      if (selectedCategoryId !== "all") {
+        params.set("categoryId", selectedCategoryId);
+      }
+      if (debouncedSearchQuery) {
+        params.set("search", debouncedSearchQuery);
+      }
+
+      const response = await fetch(`/api/menu-products?${params}`, { signal });
+      if (!response.ok) {
+        throw new Error(`Menu products request failed (${response.status})`);
+      }
+      return (await response.json()) as MenuProductsResponse;
+    },
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasMore ? allPages.length + 1 : undefined,
+  });
+
+  const products = useMemo(
+    () => menuProductsQuery.data?.pages.flatMap((page) => page.products) ?? [],
+    [menuProductsQuery.data],
+  );
+  const totalCount = menuProductsQuery.data?.pages[0]?.totalCount ?? 0;
+
   useEffect(() => {
     if (lang !== "ar") return;
     const missing = products.filter(
@@ -63,36 +115,6 @@ export default function CoffeeMenuPage() {
     });
   }, [lang, products, translatedNames]);
 
-  const filteredProducts = useMemo(() => {
-    let list = [...products];
-
-    if (selectedCategoryId !== "all") {
-      list = list.filter(
-        (p) =>
-          p.category_id === selectedCategoryId ||
-          p.category?.id === selectedCategoryId
-      );
-    }
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (p) =>
-          p.name?.toLowerCase().includes(q) ||
-          p.description?.toLowerCase().includes(q) ||
-          p.category?.name?.toLowerCase().includes(q)
-      );
-    }
-
-    if (sortBy === "price-asc") {
-      list.sort((a, b) => (a.sale_price || a.price) - (b.sale_price || b.price));
-    } else if (sortBy === "price-desc") {
-      list.sort((a, b) => (b.sale_price || b.price) - (a.sale_price || a.price));
-    }
-
-    return list;
-  }, [products, selectedCategoryId, searchQuery, sortBy]);
-
   return (
     <div className="min-h-screen bg-brand-cream pb-2">
       {/* Compact Coffee Shop Menu Header */}
@@ -110,6 +132,7 @@ export default function CoffeeMenuPage() {
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}
+              aria-pressed={selectedCategoryId === "all"}
               className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${selectedCategoryId === "all"
                 ? "bg-brand-gold text-brand-forest border-brand-forest/70 font-semibold shadow-sm"
                 : "bg-white/80 text-brand-forest/80 border-brand-forest/15 hover:border-brand-forest/40 hover:bg-white font-medium"
@@ -126,6 +149,7 @@ export default function CoffeeMenuPage() {
                     key={category.id}
                     type="button"
                     onClick={() => setSelectedCategoryId(category.id)}
+                    aria-pressed={isActive}
                     className={`shrink-0 rounded-full px-5 py-2 text-xs sm:text-sm border transition-all duration-300 cursor-pointer ${isActive
                       ? "bg-brand-gold text-brand-forest border-brand-forest/70 font-semibold shadow-sm"
                       : "bg-white/80 text-brand-forest/80 border-brand-forest/15 hover:border-brand-forest/40 hover:bg-white font-medium"
@@ -156,8 +180,9 @@ export default function CoffeeMenuPage() {
 
           <div className="flex items-center justify-between sm:justify-end gap-3">
             <span className="text-xs text-brand-muted/75">
-              {filteredProducts.length}{" "}
-              {t(filteredProducts.length === 1 ? "coffee.products.item" : "coffee.products.items")}
+              {menuProductsQuery.isLoading
+                ? t("coffee.products.loading")
+                : `${totalCount} ${t(totalCount === 1 ? "coffee.products.item" : "coffee.products.items")}`}
             </span>
             <select
               value={sortBy}
@@ -172,7 +197,7 @@ export default function CoffeeMenuPage() {
         </div>
 
         {/* Menu Cards Grid */}
-        {productsLoading ? (
+        {menuProductsQuery.isLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
               <div
@@ -181,15 +206,29 @@ export default function CoffeeMenuPage() {
               />
             ))}
           </div>
-        ) : filteredProducts.length === 0 ? (
+        ) : menuProductsQuery.isError && products.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-2xl border border-brand-forest/10">
+            <p className="text-brand-muted font-medium">
+              {t("coffee.menu.loadError")}
+            </p>
+            <button
+              type="button"
+              onClick={() => void menuProductsQuery.refetch()}
+              className="mt-4 rounded-full bg-brand-forest px-5 py-2 text-sm font-semibold text-white"
+            >
+              {t("common.retry")}
+            </button>
+          </div>
+        ) : products.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-2xl border border-brand-forest/10">
             <p className="text-brand-muted font-medium">
               {t("coffee.menu.noItems")}
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
-            {filteredProducts.map((product) => {
+          <div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
+            {products.map((product) => {
               const imageUrl =
                 (Array.isArray(product.images) && product.images[0]) ||
                 "/placeholder.png";
@@ -197,6 +236,12 @@ export default function CoffeeMenuPage() {
                 product.sale_price && product.sale_price < product.price
                   ? product.sale_price
                   : product.price;
+              const productName =
+                lang === "ar"
+                  ? translatedNames[product.id] ||
+                    product.name_ar ||
+                    product.name
+                  : product.name;
 
               return (
                 <button
@@ -208,7 +253,7 @@ export default function CoffeeMenuPage() {
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-cream-soft">
                     <img
                       src={imageUrl}
-                      alt={product.name}
+                      alt={productName}
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -221,20 +266,27 @@ export default function CoffeeMenuPage() {
                           {product.category.name}
                         </span>
                       )}
-                      <h3 className="text-lg font-bold text-brand-forest leading-snug line-clamp-2 group-hover:text-brand-forest-soft transition-colors">
-{lang === "ar" ? (translatedNames[product.id] || product.name_ar || product.name) : product.name}
+                      <h3
+                        title={productName}
+                        className={`font-bold text-brand-forest leading-snug group-hover:text-brand-forest-soft transition-colors ${
+                          lang === "en"
+                            ? "line-clamp-1 text-[13px] sm:text-sm"
+                            : "line-clamp-2 text-sm sm:text-base"
+                        }`}
+                      >
+                        {productName}
                       </h3>
                     </div>
 
                     <div className="pt-3 border-t border-brand-forest/8 flex items-center justify-between">
                       <div className="flex items-baseline gap-2">
                         <span className="text-base font-bold text-brand-forest">
-                          ر.س {displayPrice}
+                          {formatCurrency(displayPrice)}
                         </span>
                         {product.sale_price &&
                           product.sale_price < product.price && (
                             <span className="text-xs text-brand-muted/50 line-through">
-                              ৳{product.price}
+                              {formatCurrency(product.price)}
                             </span>
                           )}
                       </div>
@@ -246,6 +298,30 @@ export default function CoffeeMenuPage() {
                 </button>
               );
             })}
+            </div>
+
+            {menuProductsQuery.isError && (
+              <p role="alert" className="mt-5 text-center text-sm text-red-700">
+                {t("coffee.menu.loadError")}
+              </p>
+            )}
+
+            {menuProductsQuery.hasNextPage && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => void menuProductsQuery.fetchNextPage()}
+                  disabled={menuProductsQuery.isFetchingNextPage}
+                  className="rounded-full bg-brand-forest px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-soft disabled:cursor-wait disabled:opacity-60"
+                >
+                  {menuProductsQuery.isFetchingNextPage
+                    ? t("common.loading")
+                    : menuProductsQuery.isError
+                      ? t("common.retry")
+                      : t("coffee.menu.loadMore")}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

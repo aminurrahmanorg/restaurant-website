@@ -432,14 +432,7 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
           return `BDT ${formattedAmount}`;
         }
 
-        // Standard formatting for other currencies (Oman, Kuwait, UAE, Saudi Arabia, etc.)
-        let formatLocale = activeSettings.currency_locale;
-        if (activeLanguage === "en") {
-          // Force English numbers (e.g. 1,000 instead of Arabic numerals if locale is ar-SA)
-          formatLocale = "en-US";
-        }
-
-        return new Intl.NumberFormat(formatLocale, {
+        return new Intl.NumberFormat("en-US", {
           style: "currency",
           currency: activeSettings.currency_code,
           minimumFractionDigits: 0,
@@ -451,10 +444,8 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     },
     [
-      activeSettings.currency_locale,
       activeSettings.currency_code,
       activeSettings.currency_symbol,
-      activeLanguage,
     ],
   );
 
