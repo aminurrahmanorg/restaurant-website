@@ -170,10 +170,10 @@ export default function CoffeeMenuPage() {
             <div className="absolute inset-0 -z-10">
               <div
                 aria-hidden="true"
-                className="h-full w-full bg-cover bg-center opacity-100"
+                className="h-full w-full bg-cover bg-top opacity-100"
                 style={{
                   backgroundImage:
-                    "url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=85')",
+                    "url('/images/coffee-menu-hero.jpeg')",
                 }}
               />
               <div className="absolute inset-0 bg-gradient-to-r from-brand-forest/85 via-brand-forest/45 to-transparent" />

@@ -12,7 +12,7 @@ import { useState } from "react";
 const NAV_LINKS = [
   { key: "home", href: "/" },
   { key: "menu", href: "/menu" },
-  { key: "reservation", href: "/checkout" },
+  { key: "story", href: "/about" },
   { key: "contact", href: "/contact" },
 ];
 

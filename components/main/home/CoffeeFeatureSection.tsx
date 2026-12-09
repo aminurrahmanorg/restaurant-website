@@ -22,9 +22,8 @@ const FEATURE_TABS: FeatureTab[] = [
     headingKey: "coffee.feature.freshHeading",
     descriptionKey: "coffee.feature.freshDescription",
     ctaHref: "/shop",
-    image:
-      "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Barista pouring fresh latte art into a ceramic cup",
+    image: "/images/coffee-feature/coffee-day-pour.jpeg",
+    imageAlt: "F Coffee House coffee of the day being poured into a cup",
   },
   {
     id: "guest-experience",
@@ -32,9 +31,8 @@ const FEATURE_TABS: FeatureTab[] = [
     headingKey: "coffee.feature.guestHeading",
     descriptionKey: "coffee.feature.guestDescription",
     ctaHref: "/shop",
-    image:
-      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Friendly barista serving coffee to a smiling guest at the counter",
+    image: "/images/coffee-feature/coffee-house-storefront.jpeg",
+    imageAlt: "F Coffee House storefront illuminated at night",
   },
   {
     id: "our-community",
@@ -42,9 +40,8 @@ const FEATURE_TABS: FeatureTab[] = [
     headingKey: "coffee.feature.communityHeading",
     descriptionKey: "coffee.feature.communityDescription",
     ctaHref: "/shop",
-    image:
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Cozy coffee shop table with freshly brewed cups and warm ambiance",
+    image: "/images/coffee-feature/coffee-outdoor-seating.jpeg",
+    imageAlt: "F Coffee House coffee on the outdoor seating patio",
   },
 ];
 
