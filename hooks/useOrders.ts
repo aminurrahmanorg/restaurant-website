@@ -112,11 +112,13 @@ export const useCreateOrder = () => {
         order_id: orderData.id,
       }));
 
-      const { error: itemsError } = await supabase
-        .from("order_items")
-        .insert(orderItems);
+      if (orderItems.length > 0) {
+        const { error: itemsError } = await supabase
+          .from("order_items")
+          .insert(orderItems);
 
-      if (itemsError) throw itemsError;
+        if (itemsError) throw itemsError;
+      }
 
       // Automatically deduct product stock in database
       for (const item of items) {

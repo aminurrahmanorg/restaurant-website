@@ -49,6 +49,9 @@ export default function AdminOrderDetails() {
   const { data: storeSettings } = useStoreSettings();
   const updateStatus = useUpdateOrderStatus();
   const { t, formatCurrency, settings } = useSiteSettings();
+  const deliveryMapUrl = order?.notes?.match(
+    /https:\/\/maps\.google\.com\/\?q=-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?/,
+  )?.[0];
   const [printModal, setPrintModal] = useState<{
     open: boolean;
     type: "invoice" | "courier-slip" | "courier-label";
@@ -575,6 +578,16 @@ export default function AdminOrderDetails() {
               <p className="mt-1 text-sm text-brand-muted">
                 {order.shipping_city}
               </p>
+            )}
+            {deliveryMapUrl && (
+              <a
+                href={deliveryMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block text-sm font-semibold text-brand-gold-dark underline underline-offset-2"
+              >
+                Open location in Google Maps
+              </a>
             )}
           </section>
 

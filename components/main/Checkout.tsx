@@ -52,6 +52,8 @@ const GUEST_OPTIONS = [
   { value: "7+ Guests", translationKey: "checkout.sevenPlusGuests" },
 ];
 
+type ServiceMode = "dine-in" | "delivery";
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart, updateQuantity, removeItem } = useCart();
@@ -77,6 +79,14 @@ export default function CheckoutPage() {
   const [bookingTime, setBookingTime] = useState("05:30 PM");
   const [guestCount, setGuestCount] = useState("2 Guests");
   const [specialNote, setSpecialNote] = useState("");
+  const [selectedServiceMode, setSelectedServiceMode] =
+    useState<ServiceMode | null>(null);
+  const [gpsCoordinates, setGpsCoordinates] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -107,14 +117,34 @@ export default function CheckoutPage() {
   const selectedShipping = shippingMethods.find(
     (m) => m.id === formData.shippingMethodId
   );
-  const shippingCost = selectedShipping?.base_rate || 0;
+  const serviceMode =
+    selectedServiceMode || (items.length > 0 ? "delivery" : "dine-in");
+  const mapsUrl = gpsCoordinates
+    ? `https://maps.google.com/?q=${gpsCoordinates.latitude.toFixed(6)},${gpsCoordinates.longitude.toFixed(6)}`
+    : "";
+  const deliveryAddress = [
+    formData.address.trim(),
+    gpsCoordinates
+      ? `${t("checkout.gpsLocation")}: ${gpsCoordinates.latitude.toFixed(6)}, ${gpsCoordinates.longitude.toFixed(6)}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" | ");
+  const orderShippingAddress =
+    serviceMode === "dine-in"
+      ? t("checkout.dineInReservation")
+      : deliveryAddress || "-";
+  const shippingCost =
+    serviceMode === "delivery" ? selectedShipping?.base_rate || 0 : 0;
   const total = Math.max(0, subtotal - discountAmount + shippingCost);
 
   const selectedPayment = paymentMethods.find(
     (m) => m.id === formData.paymentMethodId
   );
 
-  const hasPartial = selectedPayment?.allow_partial_delivery_payment || false;
+  const hasPartial =
+    serviceMode === "delivery" &&
+    (selectedPayment?.allow_partial_delivery_payment || false);
   let advanceAmount = 0;
   let dueOnDelivery = total;
 
@@ -132,26 +162,67 @@ export default function CheckoutPage() {
 
   const requiresTrxId = selectedPayment?.require_transaction_id || false;
 
-  const bookingSummary = [
-    `${t("checkout.dateLabel")}: ${bookingDate}`,
-    `${t("checkout.timeLabel")}: ${bookingTime}`,
-    `${t("checkout.guestsLabel")}: ${t(
-      GUEST_OPTIONS.find((option) => option.value === guestCount)?.translationKey ||
-        "checkout.twoGuests",
-    )}`,
-    specialNote.trim()
-      ? `${t("checkout.noteLabel")}: ${specialNote.trim()}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" | ");
+  const bookingSummary =
+    serviceMode === "dine-in"
+      ? [
+          t("checkout.dineInTableBooking"),
+          `${t("checkout.dateLabel")}: ${bookingDate}`,
+          `${t("checkout.timeLabel")}: ${bookingTime}`,
+          `${t("checkout.guestsLabel")}: ${t(
+            GUEST_OPTIONS.find((option) => option.value === guestCount)
+              ?.translationKey || "checkout.twoGuests",
+          )}`,
+          specialNote.trim()
+            ? `${t("checkout.noteLabel")}: ${specialNote.trim()}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" | ")
+      : [
+          t("checkout.deliveryOrder"),
+          mapsUrl ? `${t("checkout.gpsLocation")}: ${mapsUrl}` : null,
+          specialNote.trim()
+            ? `${t("checkout.noteLabel")}: ${specialNote.trim()}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" | ");
+
+  const handleUseCurrentLocation = () => {
+    setLocationError("");
+
+    if (!navigator.geolocation) {
+      setLocationError(t("checkout.locationUnsupported"));
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setGpsCoordinates({
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        });
+        setIsLocating(false);
+      },
+      (error) => {
+        setLocationError(
+          error.code === error.PERMISSION_DENIED
+            ? t("checkout.locationPermissionDenied")
+            : t("checkout.locationUnavailable"),
+        );
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  };
 
   const buildLeadData = useCallback(
     () => ({
       customer_name: formData.fullName,
       phone: formData.phone,
       email: "",
-      address: formData.address || t("checkout.dineInReservation"),
+      address: orderShippingAddress,
       city: "",
       country: settings.default_country_name,
       notes: bookingSummary,
@@ -174,6 +245,7 @@ export default function CheckoutPage() {
       subtotal,
       shippingCost,
       total,
+      orderShippingAddress,
       settings.currency_code,
       settings.default_country_name,
       t,
@@ -204,12 +276,21 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (items.length === 0) {
+    if (serviceMode === "delivery" && items.length === 0) {
       toast.error(t("checkout.emptyCoffeeOrder"));
       return;
     }
 
-    if (requiresTrxId && !transactionId.trim()) {
+    if (
+      serviceMode === "delivery" &&
+      !formData.address.trim() &&
+      !gpsCoordinates
+    ) {
+      toast.error(t("checkout.deliveryLocationRequired"));
+      return;
+    }
+
+    if (items.length > 0 && requiresTrxId && !transactionId.trim()) {
       toast.error(t("checkout.transactionIdRequired"));
       return;
     }
@@ -226,7 +307,7 @@ export default function CheckoutPage() {
         : null;
 
     try {
-      await saveImmediately();
+      if (items.length > 0) await saveImmediately();
       const orderResult = await createOrder.mutateAsync({
         order: {
           order_number: orderNumber,
@@ -234,10 +315,12 @@ export default function CheckoutPage() {
           customer_name: formData.fullName.trim(),
           customer_phone: formData.phone.trim(),
           customer_email: null,
-          shipping_address:
-            formData.address.trim() || t("checkout.dineInReservation"),
+          shipping_address: orderShippingAddress,
           shipping_city: "-",
-          shipping_method: selectedShipping?.name || t("checkout.tableBookingOrder"),
+          shipping_method:
+            serviceMode === "delivery"
+              ? selectedShipping?.name || t("checkout.deliveryOrder")
+              : "Dine-in reservation",
           shipping_cost: shippingCost,
           payment_method: selectedPayment?.code || "cod",
           subtotal,
@@ -245,7 +328,10 @@ export default function CheckoutPage() {
           status: "pending",
           notes: bookingSummary,
           payment_method_id: selectedPayment?.id || null,
-          payment_method_name: selectedPayment?.name || t("checkout.paymentMethod"),
+          payment_method_name:
+            items.length > 0
+              ? selectedPayment?.name || t("checkout.paymentMethod")
+              : t("checkout.noPaymentRequired"),
           payment_status: hasPartial ? "partial_paid" : "unpaid",
           paid_amount: advanceAmount,
           due_amount: dueOnDelivery,
@@ -272,12 +358,12 @@ export default function CheckoutPage() {
         }),
       });
 
-      if (orderResult?.id) {
+      if (orderResult?.id && items.length > 0) {
         convertLead.mutate(orderResult.id);
       }
       clearLeadStorage();
 
-      if (appliedCoupon) {
+      if (appliedCoupon && items.length > 0) {
         incrementCouponUsage.mutate(appliedCoupon.id);
       }
 
@@ -287,31 +373,6 @@ export default function CheckoutPage() {
       // Handled by mutation toast
     }
   };
-
-  if (items.length === 0) {
-    return (
-      <div className="min-h-[80vh] bg-brand-cream pt-28 pb-16 flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-3xl border border-brand-forest/10 p-8 sm:p-10 text-center shadow-[0_14px_40px_rgba(16,44,36,0.06)]">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand-cream text-brand-forest flex items-center justify-center">
-            <Coffee className="h-8 w-8" />
-          </div>
-          <h1 className="text-2xl font-bold text-brand-forest mb-2">
-            {t("checkout.noCoffeeSelected")}
-          </h1>
-          <p className="text-sm text-brand-muted/80 mb-7 leading-relaxed">
-            {t("checkout.browseCoffeeDescription")}
-          </p>
-          <Link
-            href="/shop"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest hover:bg-brand-forest-soft text-brand-gold px-8 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md"
-          >
-            <span>{t("checkout.exploreMenu")}</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-brand-cream text-brand-forest pb-24">
@@ -340,7 +401,9 @@ export default function CheckoutPage() {
             {t("checkout.reserveAndOrder")}
           </h1>
           <p className="text-xs sm:text-sm text-brand-muted/80 mt-1.5">
-            {t("checkout.checkoutDescription")}
+            {serviceMode === "delivery"
+              ? t("checkout.serviceModeDescription")
+              : t("checkout.checkoutDescription")}
           </p>
         </div>
       </section>
@@ -350,8 +413,53 @@ export default function CheckoutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Booking & Guest Details */}
             <div className="lg:col-span-7 space-y-6">
+              <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-4">
+                <div>
+                  <h2 className="text-xl font-bold text-brand-forest">
+                    {t("checkout.serviceModeTitle")}
+                  </h2>
+                  <p className="text-xs text-brand-muted/75 mt-1">
+                    {t("checkout.serviceModeDescription")}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(["dine-in", "delivery"] as const).map((mode) => {
+                    const active = serviceMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setSelectedServiceMode(mode);
+                        }}
+                        className={`flex items-center gap-3 rounded-2xl p-4 text-left border transition-colors cursor-pointer ${
+                          active
+                            ? "border-brand-forest bg-brand-cream"
+                            : "border-brand-forest/15 hover:border-brand-forest/40"
+                        }`}
+                      >
+                        {mode === "dine-in" ? (
+                          <Coffee className="h-5 w-5 shrink-0 text-brand-gold-dark" />
+                        ) : (
+                          <MapPin className="h-5 w-5 shrink-0 text-brand-gold-dark" />
+                        )}
+                        <span className="text-sm font-bold text-brand-forest">
+                          {t(
+                            mode === "dine-in"
+                              ? "checkout.dineInTableBooking"
+                              : "checkout.deliveryOrder",
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Step 1: Table Booking Time & Guests */}
-              <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-6">
+              {serviceMode === "dine-in" && (
+                <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-6">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-brand-cream text-brand-forest flex items-center justify-center">
                     <Clock className="h-5 w-5" />
@@ -449,7 +557,8 @@ export default function CheckoutPage() {
                     })}
                   </div>
                 </div>
-              </div>
+                </div>
+              )}
 
               {/* Step 2: Guest Contact & Table / Delivery Preference */}
               <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-5">
@@ -504,21 +613,56 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest mb-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-brand-gold-dark" />
-                    <span>{t("checkout.tableDeliveryPreference")}</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.address}
-                    onChange={(e) =>
-                      setFormData({ ...formData, address: e.target.value })
-                    }
-                    placeholder={t("checkout.tableDeliveryPlaceholder")}
-                    className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50"
-                  />
-                </div>
+                {serviceMode === "delivery" && (
+                  <div className="space-y-3">
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-brand-forest">
+                      <MapPin className="h-3.5 w-3.5 text-brand-gold-dark" />
+                      <span>
+                        {t("checkout.deliveryLocation")}{" "}
+                        <span className="text-brand-gold-dark">*</span>
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.address}
+                      onChange={(e) => {
+                        setFormData({ ...formData, address: e.target.value });
+                        setLocationError("");
+                      }}
+                      placeholder={t("checkout.deliveryAddressPlaceholder")}
+                      className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleUseCurrentLocation}
+                      disabled={isLocating}
+                      className="inline-flex items-center gap-2 rounded-full border border-brand-forest/20 bg-brand-cream px-4 py-2.5 text-xs font-semibold text-brand-forest hover:bg-brand-gold/40 disabled:opacity-60 cursor-pointer"
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                      {isLocating
+                        ? t("checkout.gettingLocation")
+                        : t("checkout.useCurrentLocation")}
+                    </button>
+                    {gpsCoordinates && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted">
+                        <span>{t("checkout.locationSelected")}</span>
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-brand-gold-dark underline underline-offset-2"
+                        >
+                          {t("checkout.viewMapLocation")}
+                        </a>
+                      </div>
+                    )}
+                    {locationError && (
+                      <p role="alert" className="text-xs text-red-700">
+                        {locationError}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-bold text-brand-forest mb-1.5">
@@ -535,7 +679,9 @@ export default function CheckoutPage() {
               </div>
 
               {/* Step 3: Payment & Service Method */}
-              {!isLoadingPayments && paymentMethods.length > 0 && (
+              {items.length > 0 &&
+                !isLoadingPayments &&
+                paymentMethods.length > 0 && (
                 <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-5">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-brand-cream text-brand-forest flex items-center justify-center">
@@ -551,7 +697,9 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
-                  {!isLoadingMethods && shippingMethods.length > 0 && (
+                  {serviceMode === "delivery" &&
+                    !isLoadingMethods &&
+                    shippingMethods.length > 0 && (
                     <div className="flex flex-wrap gap-2 pb-2">
                       {shippingMethods.map((method) => {
                         const active = formData.shippingMethodId === method.id;
@@ -649,6 +797,11 @@ export default function CheckoutPage() {
 
                 {/* Coffee Items with Quantity Controls */}
                 <div className="space-y-4 max-h-[340px] overflow-y-auto pr-1">
+                  {items.length === 0 && (
+                    <p className="text-sm text-brand-muted/80">
+                      {t("checkout.browseCoffeeDescription")}
+                    </p>
+                  )}
                   {items.map((item) => {
                     const unitPrice = item.salePrice ?? item.price;
                     return (
@@ -720,19 +873,43 @@ export default function CheckoutPage() {
                 {/* Booking Summary Pill */}
                 <div className="rounded-2xl bg-brand-cream border border-brand-forest/10 p-3.5 text-xs text-brand-forest space-y-1">
                   <p className="font-bold text-brand-gold-dark uppercase tracking-wider text-[10px]">
-                    {t("checkout.tableBookingSummary")}
+                    {serviceMode === "dine-in"
+                      ? t("checkout.tableBookingSummary")
+                      : t("checkout.deliveryOrder")}
                   </p>
-                  <p className="font-medium">
-                    {bookingDate} &bull; {bookingTime} &bull;{" "}
-                    {t(
-                      GUEST_OPTIONS.find((option) => option.value === guestCount)
-                        ?.translationKey || "checkout.twoGuests",
-                    )}
-                  </p>
+                  {serviceMode === "dine-in" ? (
+                    <p className="font-medium">
+                      {bookingDate} &bull; {bookingTime} &bull;{" "}
+                      {t(
+                        GUEST_OPTIONS.find(
+                          (option) => option.value === guestCount,
+                        )?.translationKey || "checkout.twoGuests",
+                      )}
+                    </p>
+                  ) : (
+                    <div className="space-y-1">
+                      <p className="font-medium">
+                        {formData.address.trim() ||
+                          (gpsCoordinates
+                            ? t("checkout.locationSelected")
+                            : t("checkout.deliveryLocationRequired"))}
+                      </p>
+                      {mapsUrl && (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-brand-gold-dark underline underline-offset-2"
+                        >
+                          {t("checkout.viewMapLocation")}
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Coupon */}
-                <CouponInput
+                {items.length > 0 && <CouponInput
                   subtotal={subtotal}
                   appliedCoupon={appliedCoupon}
                   discountAmount={discountAmount}
@@ -744,7 +921,7 @@ export default function CheckoutPage() {
                     setAppliedCoupon(null);
                     setDiscountAmount(0);
                   }}
-                />
+                />}
 
                 {/* Totals */}
                 <div className="space-y-2 pt-3 border-t border-brand-forest/10 text-sm">
@@ -761,7 +938,11 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between text-brand-muted">
-                    <span>{t("checkout.serviceDelivery")}</span>
+                    <span>
+                      {serviceMode === "delivery"
+                        ? t("checkout.serviceDelivery")
+                        : t("checkout.dineInReservation")}
+                    </span>
                     <span className="font-semibold text-brand-forest">
                       {shippingCost > 0 ? formatCurrency(shippingCost) : t("checkout.free")}
                     </span>
@@ -781,7 +962,13 @@ export default function CheckoutPage() {
                   <span>
                     {createOrder.isPending
                       ? t("checkout.confirmingOrder")
-                      : t("checkout.confirmBookingAndOrder")}
+                      : t(
+                          serviceMode === "delivery"
+                            ? "checkout.confirmDeliveryOrder"
+                            : items.length > 0
+                              ? "checkout.confirmBookingAndOrder"
+                              : "checkout.confirmTableBooking",
+                        )}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </button>

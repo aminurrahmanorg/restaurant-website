@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Quote, Sparkles } from "lucide-react";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { useReviews } from "@/hooks/useShopData";
 
 interface FeatureTab {
   id: string;
@@ -47,12 +48,63 @@ const FEATURE_TABS: FeatureTab[] = [
 
 export function CoffeeFeatureSection() {
   const { t } = useSiteSettings();
+  const { data: reviews = [] } = useReviews(true);
   const [activeTabId, setActiveTabId] = useState<string>("guest-experience");
+  const [activeReviewIndex, setActiveReviewIndex] = useState(0);
+  const [isFeaturePaused, setIsFeaturePaused] = useState(false);
+  const [isReviewPaused, setIsReviewPaused] = useState(false);
   const activeTab =
     FEATURE_TABS.find((tab) => tab.id === activeTabId) || FEATURE_TABS[1];
+  const activeReview =
+    reviews.length > 0 ? reviews[activeReviewIndex % reviews.length] : null;
+
+  useEffect(() => {
+    if (
+      isFeaturePaused ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+
+      setActiveTabId((currentId) => {
+        const currentIndex = FEATURE_TABS.findIndex(
+          (tab) => tab.id === currentId,
+        );
+        return FEATURE_TABS[(currentIndex + 1) % FEATURE_TABS.length].id;
+      });
+    }, 4000);
+
+    return () => window.clearInterval(timer);
+  }, [isFeaturePaused]);
+
+  useEffect(() => {
+    if (
+      reviews.length < 2 ||
+      isReviewPaused ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setActiveReviewIndex((index) => (index + 1) % reviews.length);
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [isReviewPaused, reviews.length]);
 
   return (
-    <section className="relative w-full overflow-hidden bg-brand-cream py-20 md:py-28">
+    <section
+      className="relative w-full overflow-hidden bg-brand-cream py-20 md:py-28"
+      onMouseEnter={() => setIsFeaturePaused(true)}
+      onMouseLeave={() => setIsFeaturePaused(false)}
+      onFocusCapture={() => setIsFeaturePaused(true)}
+      onBlurCapture={() => setIsFeaturePaused(false)}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full border border-brand-gold/25"
@@ -101,7 +153,7 @@ export function CoffeeFeatureSection() {
               role="tabpanel"
               aria-labelledby={`feature-tab-${activeTab.id}`}
               key={activeTab.id}
-              className="animate-in fade-in slide-in-from-bottom-2 duration-500"
+              className="animate-in fade-in slide-in-from-bottom-2 duration-700 ease-out"
             >
               <p className="mb-3 text-sm font-medium text-brand-gold-dark" lang="ar" dir="rtl">
                 قهوة تجمعنا
@@ -134,7 +186,7 @@ export function CoffeeFeatureSection() {
                 src={activeTab.image}
                 alt={activeTab.imageAlt}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                className="h-full w-full animate-in fade-in duration-700 ease-out object-cover transition-transform hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-forest/70 via-transparent to-brand-forest/10" />
               <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-brand-forest/45 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md sm:left-7 sm:top-7">
@@ -152,29 +204,53 @@ export function CoffeeFeatureSection() {
               </div>
             </div>
 
-            <div className="relative z-10 ml-auto mt-[-1.25rem] w-[min(92%,360px)] rounded-2xl border border-brand-gold/25 bg-brand-forest p-5 text-white shadow-[0_20px_50px_rgba(8,27,23,0.28)] sm:absolute sm:-bottom-7 sm:right-[-1rem] sm:mt-0 sm:w-[340px] sm:p-6">
-              <Quote className="mb-3 h-5 w-5 text-brand-gold" />
-              <p className="text-sm leading-6 text-white/90">
-                &ldquo;{t("coffee.feature.quote")}&rdquo;
-              </p>
-              <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4">
-                <img
-                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80"
-                  alt="Sarah Johnson"
-                  loading="lazy"
-                  className="h-10 w-10 shrink-0 rounded-full border-2 border-brand-gold/70 object-cover"
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">
-                    Sarah Johnson
+            {activeReview && (
+              <div
+                className="relative z-10 ml-auto mt-[-1.25rem] min-h-[250px] w-[min(92%,360px)] rounded-2xl border border-brand-gold/25 bg-brand-forest p-5 text-white shadow-[0_20px_50px_rgba(8,27,23,0.28)] sm:absolute sm:-bottom-7 sm:right-[-1rem] sm:mt-0 sm:min-h-[270px] sm:w-[340px] sm:p-6"
+                onMouseEnter={() => setIsReviewPaused(true)}
+                onMouseLeave={() => setIsReviewPaused(false)}
+              >
+                <div
+                  key={activeReview.id}
+                  className="animate-in fade-in slide-in-from-bottom-1 duration-500"
+                >
+                  <Quote aria-hidden="true" className="mb-3 h-5 w-5 text-brand-gold" />
+                  <p dir="auto" className="line-clamp-4 text-start text-sm leading-6 text-white/90">
+                    &ldquo;{activeReview.text}&rdquo;
                   </p>
-                  <p className="truncate text-xs text-white/60">{t("coffee.feature.happyCustomer")}</p>
-                </div>
-                <div className="ml-auto flex gap-0.5 text-brand-gold" aria-label={t("coffee.feature.fiveStars")}>
-                  {"★★★★★"}
+                  <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-gold/70 bg-brand-forest-soft text-sm font-semibold text-brand-gold"
+                    >
+                      {activeReview.name.trim().slice(0, 1).toLocaleUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p dir="auto" className="truncate text-start text-sm font-semibold text-white">
+                        {activeReview.name}
+                      </p>
+                      <p className="truncate text-xs text-white/60">
+                        {t("coffee.feature.happyCustomer")}
+                      </p>
+                    </div>
+                    <div
+                      className="ml-auto flex shrink-0 gap-0.5 text-brand-gold"
+                      aria-label={`${activeReview.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <span
+                          key={index}
+                          aria-hidden="true"
+                          className={index < activeReview.rating ? "" : "text-white/25"}
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
             <span className="pointer-events-none absolute -bottom-12 -left-8 hidden h-24 w-24 rounded-full border border-brand-gold/30 lg:block" />
           </div>
         </div>

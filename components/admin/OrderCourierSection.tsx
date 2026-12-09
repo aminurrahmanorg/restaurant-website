@@ -53,6 +53,8 @@ export function OrderCourierSection({
 
   const hasParcel = !!order.courier_consignment_id;
   const isCOD = order.payment_method === "cod";
+  const isDineInReservation =
+    order.shipping_method === "Dine-in reservation";
 
   const getCourierStatusBadge = (status: string | null | undefined) => {
     switch (status) {
@@ -137,6 +139,8 @@ export function OrderCourierSection({
     setIsRecreate(recreate);
     setShowConfirmDialog(true);
   };
+
+  if (isDineInReservation) return null;
 
   if (!settings?.enabled) {
     return (
