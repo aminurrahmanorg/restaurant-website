@@ -1,6 +1,7 @@
 "use client";
 
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useReviews } from "@/hooks/useShopData";
 import {
@@ -17,6 +18,7 @@ import { useEffect, useState } from "react";
 export function CustomerReviews() {
   const { data: reviews = [], isLoading } = useReviews(true);
   const { t } = useSiteSettings();
+  const { lang } = useLanguage();
   const { ref, isVisible } = useScrollReveal();
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [isPaused, setIsPaused] = useState(false);
@@ -75,7 +77,12 @@ export function CustomerReviews() {
         <Carousel
           aria-label={t("home.customerReviews")}
           className="mx-auto max-w-6xl"
-          opts={{ align: "start", loop: reviews.length > 1, slidesToScroll: 1 }}
+          opts={{
+            align: "start",
+            direction: lang === "ar" ? "rtl" : "ltr",
+            loop: reviews.length > 1,
+            slidesToScroll: 1,
+          }}
           setApi={setCarouselApi}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
