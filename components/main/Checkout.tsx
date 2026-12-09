@@ -316,7 +316,7 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-brand-cream text-brand-forest pb-24">
       {/* Cream Header Banner */}
-      <section className="w-full bg-brand-cream border-b border-brand-forest/10 pt-28 pb-10 md:pt-32 md:pb-12">
+      <section className="w-full bg-brand-cream border-b border-brand-forest/10 pt-28 pb-10 md:pt-14 md:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-1.5 text-xs text-brand-muted/75 mb-3">
             <Link
