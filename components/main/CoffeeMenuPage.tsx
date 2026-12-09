@@ -166,7 +166,7 @@ export default function CoffeeMenuPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-brand-forest/[0.06] to-transparent"
         />
         <div className="relative mx-auto max-w-7xl">
-          <div className="relative isolate min-h-[280px] overflow-hidden rounded-xl bg-brand-forest shadow-[0_18px_42px_rgba(16,44,36,0.14)] sm:min-h-[240px] lg:min-h-[220px]">
+          <div className="relative isolate min-h-[230px] overflow-hidden rounded-xl bg-brand-forest shadow-[0_18px_42px_rgba(16,44,36,0.14)] sm:min-h-[240px] lg:min-h-[220px]">
             <div className="absolute inset-0 -z-10">
               <div
                 aria-hidden="true"
@@ -180,7 +180,7 @@ export default function CoffeeMenuPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-brand-forest/30 via-transparent to-transparent" />
             </div>
 
-            <div className="relative flex min-h-[280px] items-center px-6 py-7 sm:min-h-[240px] sm:px-9 md:px-12 lg:min-h-[220px] lg:px-14">
+            <div className="relative flex min-h-[230px] items-center px-6 py-6 sm:min-h-[240px] sm:py-7 sm:px-9 md:px-12 lg:min-h-[220px] lg:px-14">
               <div className="max-w-lg">
                 <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-gold-light sm:text-xs">
                   {t("coffee.menu.eyebrow")}
@@ -218,7 +218,7 @@ export default function CoffeeMenuPage() {
               type="button"
               onClick={() => scrollCategories("previous")}
               aria-label={t("coffee.menu.scrollCategoriesPrevious")}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-forest/10 bg-white text-brand-forest shadow-sm transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-forest/10 bg-white text-brand-forest shadow-sm transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold sm:flex"
             >
               {lang === "ar" ? (
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -229,20 +229,20 @@ export default function CoffeeMenuPage() {
             <div
               ref={categoryScrollRef}
               aria-label={t("coffee.menu.categoriesLabel")}
-              className="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-2xl border border-brand-forest/[0.06] bg-white/75 p-1.5 shadow-sm no-scrollbar sm:gap-2 sm:p-2"
+              className="flex min-w-0 flex-1 gap-1 overflow-x-auto overscroll-x-contain rounded-2xl border border-brand-forest/[0.06] bg-white/75 p-1.5 shadow-sm no-scrollbar touch-pan-x sm:gap-2 sm:p-2"
               role="group"
             >
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}
               aria-pressed={selectedCategoryId === "all"}
-              className={`flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[10px] font-semibold transition-all sm:min-w-[88px] sm:px-4 sm:text-xs ${
+              className={`flex min-w-max shrink-0 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-all sm:min-w-[88px] sm:flex-col sm:gap-1.5 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs ${
                 selectedCategoryId === "all"
                   ? "bg-brand-forest text-white shadow-md shadow-brand-forest/15"
                   : "text-brand-muted hover:bg-brand-cream hover:text-brand-forest"
               }`}
             >
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full ${
+              <span className={`hidden h-8 w-8 items-center justify-center rounded-full sm:flex ${
                 selectedCategoryId === "all"
                   ? "bg-brand-gold text-brand-forest"
                   : "bg-brand-cream text-brand-forest"
@@ -262,13 +262,13 @@ export default function CoffeeMenuPage() {
                     type="button"
                     onClick={() => setSelectedCategoryId(category.id)}
                     aria-pressed={isActive}
-                    className={`flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[10px] font-semibold transition-all sm:min-w-[88px] sm:px-4 sm:text-xs ${
+                    className={`flex min-w-max shrink-0 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-all sm:min-w-[88px] sm:flex-col sm:gap-1.5 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs ${
                       isActive
                         ? "bg-brand-forest text-white shadow-md shadow-brand-forest/15"
                         : "text-brand-muted hover:bg-brand-cream hover:text-brand-forest"
                     }`}
                   >
-                    <span className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                    <span className={`hidden h-8 w-8 items-center justify-center rounded-full sm:flex ${
                       isActive
                         ? "bg-brand-gold text-brand-forest"
                         : "bg-brand-cream text-brand-forest"
@@ -284,7 +284,7 @@ export default function CoffeeMenuPage() {
                 type="button"
                 onClick={() => scrollCategories("next")}
                 aria-label={t("coffee.menu.scrollCategoriesNext")}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-forest/10 bg-white text-brand-forest shadow-sm transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-forest/10 bg-white text-brand-forest shadow-sm transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold sm:flex"
               >
                 {lang === "ar" ? (
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />

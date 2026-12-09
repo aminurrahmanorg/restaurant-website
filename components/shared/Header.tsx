@@ -30,16 +30,17 @@ export function Header() {
       <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[88px] lg:px-7">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           {isLoading ? (
-            <div className="h-8 w-24 animate-pulse rounded bg-white/10" />
+            <div className="h-12 w-16 shrink-0 animate-pulse rounded-sm bg-white/10 sm:h-14 sm:w-[84px]" />
           ) : storeLogo ? (
-            <Image
-              src={storeLogo}
-              alt={storeName}
-              width={160}
-              height={40}
-              style={{ width: "auto" }}
-              className="h-9 w-auto object-contain"
-            />
+            <div className="relative h-12 w-16 shrink-0 sm:h-14 sm:w-[84px]">
+              <Image
+                src={storeLogo}
+                alt={storeName}
+                fill
+                sizes="(max-width: 640px) 64px, 84px"
+                className="object-contain"
+              />
+            </div>
           ) : (
             <span className="text-lg font-medium uppercase tracking-[0.3em] text-white">
               {storeName}
@@ -87,7 +88,7 @@ export function Header() {
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" aria-label="Open menu">
-                <Menu className="h-5 w-5" />
+                <Menu className="size-6" strokeWidth={2.5} />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[85vw] max-w-xs border-white/10 bg-brand-forest text-white">
