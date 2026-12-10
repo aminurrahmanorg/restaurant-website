@@ -6,7 +6,7 @@ import { useSliderSlides } from "@/hooks/useShopData";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { SliderSlide } from "@/hooks/useShopData";
 
@@ -23,8 +23,57 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   const [isStuck, setIsStuck] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [arabicCopy, setArabicCopy] = useState<Record<string, string>>({});
+  const translationRequests = useRef(new Set<string>());
   const { lang } = useLanguage();
   const isArabic = lang === "ar";
+
+  useEffect(() => {
+    if (!isArabic) return;
+
+    slides.forEach((slide) => {
+      const fields = [
+        ["heading", slide.heading],
+        ["text", slide.text],
+        ["cta_text", slide.cta_text],
+      ] as const;
+
+      fields.forEach(([field, value]) => {
+        const text = value?.trim();
+        if (!text || /[\u0600-\u06ff]/u.test(text)) return;
+
+        const key = `${slide.id}:${field}:${text}`;
+        if (arabicCopy[key] || translationRequests.current.has(key)) return;
+
+        translationRequests.current.add(key);
+        void fetch(
+          `/api/translate-product-name?text=${encodeURIComponent(text)}`,
+        )
+          .then(async (response) => {
+            if (response.status === 502) return null;
+            if (!response.ok) {
+              throw new Error(`Slider translation failed (${response.status})`);
+            }
+            return (await response.json()) as { translated?: string };
+          })
+          .then((result) => {
+            const translated = result?.translated?.trim();
+            if (translated) {
+              setArabicCopy((previous) => ({ ...previous, [key]: translated }));
+            }
+          })
+          .catch((error: unknown) => {
+            console.error(
+              `Unable to translate slider ${slide.id} ${field} to Arabic.`,
+              error,
+            );
+          })
+          .finally(() => {
+            translationRequests.current.delete(key);
+          });
+      });
+    });
+  }, [arabicCopy, isArabic, slides]);
 
   const nextSlide = useCallback(() => {
     if (slides.length === 0) return;
@@ -131,17 +180,25 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
       >
         {slides.map((slide, index) => {
           const isActive = index === currentSlide;
-          const heading = slide.heading?.trim() || (
-            isArabic ? "نكهات سعودية.. وكرمٌ يليق بكم" : "A Taste of Saudi Hospitality"
-          );
-          const description = slide.text?.trim() || (
-            isArabic
-              ? "اجتمعوا حول مائدة تجمع النكهات الأصيلة والأجواء الدافئة واللحظات الجميلة."
-              : "Gather around vibrant flavors, warm hospitality, and moments made to be shared."
-          );
-          const ctaText = slide.cta_text?.trim() || (
-            isArabic ? "اكتشف قائمتنا" : "Discover the Menu"
-          );
+          const headingText = slide.heading?.trim() || "";
+          const descriptionText = slide.text?.trim() || "";
+          const ctaSource =
+            slide.cta_text?.trim() || (isArabic ? "اكتشف القائمة" : "Discover the Menu");
+          const headingKey = `${slide.id}:heading:${headingText}`;
+          const descriptionKey = `${slide.id}:text:${descriptionText}`;
+          const ctaKey = `${slide.id}:cta_text:${slide.cta_text?.trim() || ""}`;
+          const heading =
+            isArabic && !/[\u0600-\u06ff]/u.test(headingText)
+              ? arabicCopy[headingKey] || headingText
+              : headingText;
+          const description =
+            isArabic && !/[\u0600-\u06ff]/u.test(descriptionText)
+              ? arabicCopy[descriptionKey] || descriptionText
+              : descriptionText;
+          const ctaText =
+            isArabic && slide.cta_text?.trim() && !/[\u0600-\u06ff]/u.test(ctaSource)
+              ? arabicCopy[ctaKey] || ctaSource
+              : ctaSource;
           const ctaTarget = slide.cta_link?.trim() || "/menu";
 
           return (
@@ -155,7 +212,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
             >
               <Image
                 src={slide.image}
-                alt={heading}
+                alt={heading || "Cafe hero slide"}
                 fill
                 priority={index === 0}
                 fetchPriority={index === 0 ? "high" : "low"}
@@ -207,25 +264,29 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
                       أهلاً وسهلاً
                     </p>
 
-                    <h1
-                      className={`max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-lg sm:text-5xl md:text-6xl lg:text-7xl ${
-                        isActive
-                          ? "translate-y-0 opacity-100"
-                          : "translate-y-4 opacity-0"
-                      } transition-all duration-700 delay-200`}
-                    >
-                      {heading}
-                    </h1>
+                    {heading && (
+                      <h1
+                        className={`max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-lg sm:text-5xl md:text-6xl lg:text-7xl ${
+                          isActive
+                            ? "translate-y-0 opacity-100"
+                            : "translate-y-4 opacity-0"
+                        } transition-all duration-700 delay-200`}
+                      >
+                        {heading}
+                      </h1>
+                    )}
 
-                    <p
-                      className={`mt-6 max-w-xl text-sm leading-7 text-white/80 sm:text-base md:text-lg ${
-                        isActive
-                          ? "translate-y-0 opacity-100"
-                          : "translate-y-4 opacity-0"
-                      } transition-all duration-700 delay-300`}
-                    >
-                      {description}
-                    </p>
+                    {description && (
+                      <p
+                        className={`mt-6 max-w-xl text-sm leading-7 text-white/80 sm:text-base md:text-lg ${
+                          isActive
+                            ? "translate-y-0 opacity-100"
+                            : "translate-y-4 opacity-0"
+                        } transition-all duration-700 delay-300`}
+                      >
+                        {description}
+                      </p>
+                    )}
 
                     <div
                       className={`mt-8 flex flex-wrap items-center gap-3 sm:gap-4 ${
