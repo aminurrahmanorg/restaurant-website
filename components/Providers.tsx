@@ -2,6 +2,7 @@
 
 import { DynamicFavicon } from "@/components/DynamicFavIcon";
 import { FacebookPixelProvider } from "@/components/FacebookPixelProvider";
+import { RealtimeDataSync } from "@/components/RealtimeDataSync";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -34,6 +35,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <LanguageProvider>
               <TooltipProvider>
                 <Toaster />
+                <RealtimeDataSync />
                 <FacebookPixelProvider>
                   <ScrollToTop />
                   <DynamicFavicon />

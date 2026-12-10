@@ -1,36 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
-import { ADMIN_NAVIGATION } from "@/config/admin-nav";
-import { useAuth } from "@/hooks/useAuth";
 import { getSidebarItems } from "@/lib/permission";
-import { ChevronRight, Coffee, LogOut, Store } from "lucide-react";
-
-const allItems = ADMIN_NAVIGATION;
+import { ChevronRight, Coffee } from "lucide-react";
 
 interface Props {
-  mobile?: boolean;
   closeSidebar?: () => void;
 }
 
-export function AdminSidebar({ mobile, closeSidebar }: Props) {
+export function AdminSidebar({ closeSidebar }: Props) {
   const pathname = usePathname();
-  const { user, signOut, userRole, isAdmin } = useAuth();
-  const router = useRouter();
-
-  // const sidebarItems = allItems.filter((item) =>
-  //   item.roles.includes(userRole || ""),
-  // );
   const sidebarItems = getSidebarItems("admin");
-  console.log("sidebar", sidebarItems);
 
   const sections = ["Main", "Store", "System"] as const;
-  const handleLogout = async () => {
-    await signOut();
-    router.push("/admin/login");
-  };
 
   return (
     <aside
@@ -112,49 +96,6 @@ export function AdminSidebar({ mobile, closeSidebar }: Props) {
         })}
       </div>
 
-      <div className="border-t border-white/10 p-4">
-        <Link
-          href="/"
-          className="
-  flex
-  items-center
-  gap-3
-  px-4
-  py-2.5
-  rounded-xl
-  text-sm
-  font-medium
-  text-white/75
-  transition-colors
-  hover:bg-white/[0.08]
-  hover:text-white
-"
-        >
-          <Store className="h-[18px] w-[18px]" />
-          <span>Back to Store</span>
-        </Link>
-        <button
-          className="
-            flex
-            items-center
-            gap-3
-            text-red-200
-            w-full
-            px-4
-            py-2.5
-            rounded-xl
-            text-sm
-            font-medium
-            transition-colors
-            hover:bg-red-500/10
-            hover:text-red-100
-          "
-          onClick={handleLogout}
-        >
-          <LogOut className="h-[18px] w-[18px]" />
-          Logout
-        </button>
-      </div>
     </aside>
   );
 }

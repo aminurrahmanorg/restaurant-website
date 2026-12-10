@@ -13,8 +13,7 @@ export function WhatsAppFloatingButton() {
 
   if (isLoading || !isEnabled) return null;
 
-  const number =
-    storeSettings?.whatsapp_number || storeSettings?.whatsapp_banner_number || "";
+  const number = storeSettings?.whatsapp_number || "";
   const cleanNumber = number.replace(/[^0-9]/g, "");
 
   if (!cleanNumber) return null;

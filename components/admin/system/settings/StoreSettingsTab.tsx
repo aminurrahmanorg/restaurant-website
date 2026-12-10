@@ -30,15 +30,7 @@ interface StoreData {
   footer_text: string;
   topbar_text: string;
   topbar_enabled: string;
-  // WhatsApp Banner & Floating Button
-  whatsapp_banner_enabled: string;
-  whatsapp_banner_title: string;
-  whatsapp_banner_number: string;
-  whatsapp_banner_message: string;
   whatsapp_float_enabled: string;
-  // Mobile Marquee
-  mobile_marquee_enabled: string;
-  mobile_marquee_text: string;
 }
 
 interface Props {
@@ -391,133 +383,6 @@ export function StoreSettingsTab({
                 })
               }
             />
-          </div>
-        </div>
-      </div>
-
-      {/* WhatsApp Banner Section */}
-      <div className="bg-card rounded-xl border border-border p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Megaphone className="h-5 w-5 text-accent" />
-          <h2 className="text-lg font-semibold">WhatsApp Banner</h2>
-        </div>
-        <p className="text-xs text-muted-foreground mb-4">
-          Home page, Shop page এবং Product details page এ footer এর উপরে একটি WhatsApp banner দেখাবে।
-        </p>
-        <div className="grid grid-cols-1 gap-4">
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg">
-            <div>
-              <label className="text-sm font-medium">WhatsApp Banner সক্রিয় করুন</label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Banner চালু/বন্ধ করুন
-              </p>
-            </div>
-            <Switch
-              checked={storeData.whatsapp_banner_enabled === "true"}
-              onCheckedChange={(checked) =>
-                setStoreData({
-                  ...storeData,
-                  whatsapp_banner_enabled: checked ? "true" : "false",
-                })
-              }
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Banner Title
-            </label>
-            <input
-              type="text"
-              value={storeData.whatsapp_banner_title}
-              onChange={(e) =>
-                setStoreData({ ...storeData, whatsapp_banner_title: e.target.value })
-              }
-              className="input-shop"
-              placeholder="Have questions? Chat with us on WhatsApp!"
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              Banner এ দেখানো title লিখুন
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              WhatsApp Number for Banner
-            </label>
-            <input
-              type="tel"
-              value={storeData.whatsapp_banner_number}
-              onChange={(e) =>
-                setStoreData({ ...storeData, whatsapp_banner_number: e.target.value })
-              }
-              className="input-shop"
-              placeholder="+880 1234 567890"
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              Banner এ এই WhatsApp number টি ব্যবহার হবে। Country code সহ লিখুন (যেমন: 8801...)
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              WhatsApp Auto Message
-            </label>
-            <textarea
-              value={storeData.whatsapp_banner_message}
-              onChange={(e) =>
-                setStoreData({ ...storeData, whatsapp_banner_message: e.target.value })
-              }
-              className="input-shop min-h-[80px] py-2"
-              placeholder="Hello! I have a question about your products."
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              WhatsApp-এ ক্লিক করলে এই মেসেজটি অটোমেটিক টাইপ হয়ে থাকবে।
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Marquee Section */}
-      <div className="bg-card rounded-xl border border-border p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Megaphone className="h-5 w-5 text-accent" />
-          <h2 className="text-lg font-semibold">Bottom Marquee / News Ticker (নিচের স্লাইডিং টেক্সট)</h2>
-        </div>
-        <p className="text-xs text-muted-foreground mb-4">
-          ওয়েবসাইটের সর্বনিচে চলমান ঘোষণা বার্তা (Marquee Ticker) চালু/বন্ধ করুন এবং টেক্সট পরিবর্তন করুন।
-        </p>
-        <div className="grid grid-cols-1 gap-4">
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg">
-            <div>
-              <label className="text-sm font-medium">Bottom Marquee সক্রিয় করুন</label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                নিচের চলমান বার্তা চালু/বন্ধ করুন
-              </p>
-            </div>
-            <Switch
-              checked={storeData.mobile_marquee_enabled !== "false"}
-              onCheckedChange={(checked) =>
-                setStoreData({
-                  ...storeData,
-                  mobile_marquee_enabled: checked ? "true" : "false",
-                })
-              }
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Marquee Text (চলমান বার্তা)
-            </label>
-            <input
-              type="text"
-              value={storeData.mobile_marquee_text}
-              onChange={(e) =>
-                setStoreData({ ...storeData, mobile_marquee_text: e.target.value })
-              }
-              className="input-shop"
-              placeholder="Welcome to our store! Enjoy free shipping on orders over 1000 Taka. | Order Your Favourite Club Jersey | Custom Jersey Available"
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              একাধিক বার্তা পর পর দেখাতে চাইলে বার্তাগুলোর মাঝে <strong>|</strong> (Pipe) চিহ্ন ব্যবহার করুন। যেমন: Welcome | Order Club Jersey | Free Shipping
-            </p>
           </div>
         </div>
       </div>

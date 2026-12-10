@@ -375,29 +375,32 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-cream text-brand-forest pb-24">
+    <div className="min-h-screen bg-brand-cream text-brand-forest pb-24 font-sans">
       {/* Cream Header Banner */}
-      <section className="w-full bg-brand-cream border-b border-brand-forest/10 pt-28 pb-10 md:pt-14 md:pb-12">
+      <section className="w-full bg-brand-cream border-b border-brand-forest/10 pt-8 pb-8 md:pt-14 md:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-1.5 text-xs text-brand-muted/75 mb-3">
+          <nav className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-brand-muted/75">
             <Link
               href="/"
-              className="hover:text-brand-forest flex items-center gap-1 transition-colors"
+              className="flex items-center gap-1 whitespace-nowrap transition-colors hover:text-brand-forest"
             >
               <Home className="h-3.5 w-3.5" />
               <span>{t("nav.home")}</span>
             </Link>
-            <ChevronRight className="h-3 w-3" />
-            <Link href="/shop" className="hover:text-brand-forest transition-colors">
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <Link
+              href="/shop"
+              className="hidden whitespace-nowrap transition-colors hover:text-brand-forest sm:inline"
+            >
               {t("coffee.menu.title")}
             </Link>
-            <ChevronRight className="h-3 w-3" />
-            <span className="text-brand-forest font-semibold">
+            <ChevronRight className="hidden h-3 w-3 shrink-0 sm:block" />
+            <span className="whitespace-nowrap font-semibold text-brand-forest">
               {t("checkout.tableBookingOrder")}
             </span>
           </nav>
 
-          <h1 className="text-3xl sm:text-4xl font-bold text-brand-forest tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-semibold text-brand-forest tracking-tight">
             {t("checkout.reserveAndOrder")}
           </h1>
           <p className="text-xs sm:text-sm text-brand-muted/80 mt-1.5">
@@ -415,7 +418,7 @@ export default function CheckoutPage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-8 shadow-[0_8px_28px_rgba(16,44,36,0.04)] space-y-4">
                 <div>
-                  <h2 className="text-xl font-bold text-brand-forest">
+                  <h2 className="text-xl font-semibold text-brand-forest">
                     {t("checkout.serviceModeTitle")}
                   </h2>
                   <p className="text-xs text-brand-muted/75 mt-1">
@@ -465,7 +468,7 @@ export default function CheckoutPage() {
                     <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-brand-forest">
+                    <h2 className="text-xl font-semibold text-brand-forest">
                       {t("checkout.arrivalTimeGuests")}
                     </h2>
                     <p className="text-xs text-brand-muted/75">
@@ -567,7 +570,7 @@ export default function CheckoutPage() {
                     <User className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-brand-forest">
+                    <h2 className="text-xl font-semibold text-brand-forest">
                       {t("checkout.yourDetails")}
                     </h2>
                     <p className="text-xs text-brand-muted/75">
@@ -688,7 +691,7 @@ export default function CheckoutPage() {
                       <CreditCard className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-brand-forest">
+                      <h2 className="text-xl font-semibold text-brand-forest">
                         Payment Method
                       </h2>
                       <p className="text-xs text-brand-muted/75">
@@ -784,7 +787,7 @@ export default function CheckoutPage() {
             <div className="lg:col-span-5 lg:sticky lg:top-28">
               <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-7 shadow-[0_12px_36px_rgba(16,44,36,0.06)] space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-brand-forest/10">
-                  <h2 className="text-xl font-bold text-brand-forest">
+                  <h2 className="text-xl font-semibold text-brand-forest">
                     {t("checkout.yourCoffeeOrder")}
                   </h2>
                   <Link

@@ -68,13 +68,7 @@ export default function AdminSettings() {
     footer_text: "",
     topbar_text: "",
     topbar_enabled: "true",
-    whatsapp_banner_enabled: "false",
-    whatsapp_banner_title: "",
-    whatsapp_banner_number: "",
-    whatsapp_banner_message: "",
     whatsapp_float_enabled: "true",
-    mobile_marquee_enabled: "true",
-    mobile_marquee_text: "",
   });
 
 

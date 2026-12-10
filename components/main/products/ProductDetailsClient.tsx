@@ -39,7 +39,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { WhatsAppBanner } from "@/components/main/WhatsAppBanner";
 
 const DEFAULT_FABRIC_DESCS: Record<string, string> = {
   "dri-fit (ড্রাই-ফিট)": "Lightweight, stretchable & sweat-wicking. Best for playing.",
@@ -884,12 +883,6 @@ export default function ProductDetailsClient() {
               <div className="text-muted-foreground text-sm md:text-base leading-relaxed whitespace-pre-line">
                 {product.description || t("product.defaultDescription")}
               </div>
-            </div>
-          )}
-
-          {activeTab === "description" && (
-            <div className="container mx-auto px-0 md:px-2 mt-12 -mb-4">
-              <WhatsAppBanner className="w-full" />
             </div>
           )}
 

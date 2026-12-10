@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 import { AdminHeader } from "./Header";
@@ -99,39 +98,17 @@ export function AdminLayout({ children }: Props) {
       </div>
 
       <div className="flex flex-col flex-1 min-w-0 min-h-screen">
-        {/* Mobile Header */}
-        <div className="sticky top-0 z-50 lg:hidden">
-          <div className="flex h-16 items-center border-b border-white/10 bg-brand-forest px-4 text-white">
-            <Sheet open={open} onOpenChange={setOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="text-white hover:bg-white/10 hover:text-brand-gold-light"
-                >
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <AdminHeader onMenuClick={() => setOpen(true)} />
+          <SheetContent
+            side="left"
+            className="w-[280px] border-white/10 bg-brand-forest p-0 text-white lg:hidden"
+          >
+            <AdminSidebar closeSidebar={() => setOpen(false)} />
+          </SheetContent>
+        </Sheet>
 
-              <SheetContent
-                side="left"
-                className="w-[280px] border-white/10 bg-brand-forest p-0 text-white"
-              >
-                <AdminSidebar mobile closeSidebar={() => setOpen(false)} />
-              </SheetContent>
-            </Sheet>
-
-            <div className="ml-3 text-sm font-bold tracking-[0.12em] text-brand-gold-light">
-              STORE ADMIN
-            </div>
-          </div>
-        </div>
-
-        <AdminHeader />
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

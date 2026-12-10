@@ -3,6 +3,7 @@
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { RevealSection } from "@/components/main/home/RevealSection";
 import {
   ArrowRight,
   ChevronRight,
@@ -112,6 +113,7 @@ export default function AboutPage() {
 
   return (
     <div className="overflow-hidden bg-brand-cream text-brand-forest">
+      <RevealSection>
       <section className="relative isolate overflow-hidden bg-brand-forest text-white">
         <div
           aria-hidden="true"
@@ -190,7 +192,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      </RevealSection>
 
+      <RevealSection>
       <section className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
         <div
           aria-hidden="true"
@@ -264,7 +268,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      </RevealSection>
 
+      <RevealSection>
       <section className="relative isolate overflow-hidden bg-brand-forest py-16 text-white sm:py-20 md:py-24">
         <div
           aria-hidden="true"
@@ -319,7 +325,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      </RevealSection>
 
+      <RevealSection>
       <section className="mx-auto max-w-7xl space-y-12 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-2xl space-y-4 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-forest/10 bg-white/75 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-gold-dark">
@@ -392,6 +400,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      </RevealSection>
     </div>
   );
 }
