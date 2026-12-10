@@ -72,7 +72,7 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
       aria-label={productName}
     >
       <div
-        className="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-brand-forest/10 animate-in zoom-in-95 duration-200"
+        className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-brand-forest/10 bg-white shadow-2xl animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -86,7 +86,7 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
         </button>
 
         {/* Product Image */}
-        <div className="relative aspect-[4/3] w-full bg-brand-cream-soft overflow-hidden">
+        <div className="relative aspect-video w-full overflow-hidden bg-brand-cream-soft">
           <img
             src={imageUrl}
             alt={product.name}
@@ -95,7 +95,7 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
         </div>
 
         {/* Product Info */}
-        <div className="p-6 sm:p-7 space-y-4">
+        <div className="space-y-4 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               {product.category?.name && (
@@ -131,7 +131,7 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
           )}
 
           {/* Quantity Selector + Order Now Button */}
-          <div className="pt-3 flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 pt-3">
             <div className="inline-flex items-center rounded-full border border-brand-forest/15 bg-brand-cream p-1">
               <button
                 type="button"
@@ -157,13 +157,17 @@ export function CoffeeProductModal({ product, onClose }: CoffeeProductModalProps
             <button
               type="button"
               onClick={handleOrderNow}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest hover:bg-brand-forest-soft text-brand-gold px-6 py-3.5 text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 cursor-pointer"
+              aria-label={`${t("product.orderNow")} ${formatCurrency(displayPrice * quantity)}`}
+              className="inline-flex min-h-16 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-forest px-3 py-2.5 text-sm font-semibold text-brand-gold shadow-md transition-all duration-300 hover:scale-[1.01] hover:bg-brand-forest-soft hover:shadow-lg active:scale-95 sm:rounded-full sm:px-6 sm:py-3.5"
             >
-              <span>
-                {t("product.orderNow")} &bull;{" "}
-                {formatCurrency(displayPrice * quantity)}
+              <span className="flex min-w-0 flex-col items-center leading-tight sm:block">
+                <span>{t("product.orderNow")}</span>
+                <span className="mt-1 text-xs font-medium text-brand-gold/80 sm:mt-0 sm:text-sm sm:font-semibold sm:text-brand-gold">
+                  <span className="hidden sm:inline"> &bull; </span>
+                  {formatCurrency(displayPrice * quantity)}
+                </span>
               </span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
