@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Header } from "./Header";
+import { HomeEntryLoader } from "./HomeEntryLoader";
 import { MobileBottomNav } from "./MobileBottomNav";
 
 const Footer = dynamic(() => import("./Footer").then((m) => m.Footer));
@@ -25,6 +26,7 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className={`min-h-screen flex flex-col ${isAdmin ? "" : "storefront-theme"}`}>
+      {pathname === "/" && <HomeEntryLoader />}
       {!isAdmin && <Header />}
       <main className="flex-1">{children}</main>
       {!isAdmin && showBanner && <WhatsAppBanner />}

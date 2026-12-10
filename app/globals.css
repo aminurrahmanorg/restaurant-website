@@ -608,6 +608,15 @@
   -webkit-overflow-scrolling: touch;
 }
 
+@keyframes home-loader-progress {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
 @keyframes marquee { 
   0% { transform: translateX(0); } 
   100% { transform: translateX(-50%); } 
