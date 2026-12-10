@@ -7,11 +7,11 @@ import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 import { AdminHeader } from "./Header";
 import { AdminSidebar } from "./Sidebar";
+import { EntryLoader } from "@/components/shared/EntryLoader";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Loader2 } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -53,16 +53,7 @@ export function AdminLayout({ children }: Props) {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-brand-cream">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-brand-gold-dark" />
-          <p className="animate-pulse text-xs font-semibold text-brand-muted">
-            Verifying access...
-          </p>
-        </div>
-      </div>
-    );
+    return <EntryLoader target="dashboard" keepUntilUnmount />;
   }
 
   if (!user) {

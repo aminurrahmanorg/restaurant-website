@@ -3,23 +3,34 @@
 import { Coffee } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const SESSION_KEY = "home-entry-loader-shown";
+type EntryLoaderTarget = "home" | "dashboard";
 
-export function HomeEntryLoader() {
+const SESSION_KEYS: Record<EntryLoaderTarget, string> = {
+  home: "home-entry-loader-shown",
+  dashboard: "dashboard-entry-loader-shown",
+};
+
+export function EntryLoader({
+  target,
+  keepUntilUnmount = false,
+}: {
+  target: EntryLoaderTarget;
+  keepUntilUnmount?: boolean;
+}) {
   const [visible, setVisible] = useState(true);
   const [isExiting, setIsExiting] = useState(false);
   const hasCheckedSession = useRef(false);
 
   useEffect(() => {
-    if (!hasCheckedSession.current) {
+    if (!keepUntilUnmount && !hasCheckedSession.current) {
       hasCheckedSession.current = true;
 
       try {
-        if (window.sessionStorage.getItem(SESSION_KEY)) {
+        if (window.sessionStorage.getItem(SESSION_KEYS[target])) {
           const hideTimer = window.setTimeout(() => setVisible(false), 0);
           return () => window.clearTimeout(hideTimer);
         }
-        window.sessionStorage.setItem(SESSION_KEY, "true");
+        window.sessionStorage.setItem(SESSION_KEYS[target], "true");
       } catch (error) {
         console.warn("Could not access session storage for the home loader:", error);
       }
@@ -27,6 +38,12 @@ export function HomeEntryLoader() {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    if (keepUntilUnmount) {
+      return () => {
+        document.body.style.overflow = previousOverflow;
+      };
+    }
 
     const exitTimer = window.setTimeout(() => setIsExiting(true), 1100);
     const hideTimer = window.setTimeout(() => setVisible(false), 1550);
@@ -36,7 +53,7 @@ export function HomeEntryLoader() {
       window.clearTimeout(hideTimer);
       document.body.style.overflow = previousOverflow;
     };
-  }, []);
+  }, [keepUntilUnmount, target]);
 
   if (!visible) return null;
 
@@ -44,7 +61,11 @@ export function HomeEntryLoader() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading the home page"
+      aria-label={
+        target === "dashboard"
+          ? "Loading the dashboard"
+          : "Loading the home page"
+      }
       className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-brand-forest-deep text-white transition-opacity duration-500 motion-reduce:transition-none ${
         isExiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -78,10 +99,12 @@ export function HomeEntryLoader() {
         </div>
 
         <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-brand-gold-light/75">
-          A warm welcome awaits
+          {target === "dashboard" ? "Welcome back" : "A warm welcome awaits"}
         </p>
         <h1 className="mt-3 font-serif text-2xl font-semibold tracking-wide text-white sm:text-3xl">
-          Brewing your experience
+          {target === "dashboard"
+            ? "Preparing your dashboard"
+            : "Brewing your experience"}
         </h1>
         <div
           aria-hidden="true"
@@ -89,7 +112,11 @@ export function HomeEntryLoader() {
         >
           <div className="h-full w-[38%] rounded-full bg-brand-gold animate-[home-loader-progress_1.4s_ease-in-out_infinite] motion-reduce:animate-none" />
         </div>
-        <span className="sr-only">Please wait while the home page loads.</span>
+        <span className="sr-only">
+          {target === "dashboard"
+            ? "Please wait while the dashboard loads."
+            : "Please wait while the home page loads."}
+        </span>
       </div>
     </div>
   );
