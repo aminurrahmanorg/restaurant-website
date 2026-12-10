@@ -11,7 +11,7 @@ import {
 } from "@/hooks/useHomePageTemplates";
 import { GalleryImageItem } from "@/components/main/home/BookingGallerySection";
 import { ShopStoryBannerData } from "@/components/main/home/ShopStoryBanner";
-import { ArrowDown, ArrowUp, Image as ImageIcon, Info, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -19,20 +19,6 @@ export default function PromoBannersSettings() {
   const { data: activeTemplate, isLoading: templateLoading } = useActiveTemplate();
   const { data: sections = [], isLoading: sectionsLoading } = useTemplateSections(activeTemplate?.id);
   const updateSection = useUpdateSection();
-
-  const [b1Image, setB1Image] = useState("");
-  const [b1Badge, setB1Badge] = useState("");
-  const [b1Title, setB1Title] = useState("");
-  const [b1Desc, setB1Desc] = useState("");
-  const [b1Discount, setB1Discount] = useState("");
-  const [b1Link, setB1Link] = useState("");
-
-  const [b2Image, setB2Image] = useState("");
-  const [b2Badge, setB2Badge] = useState("");
-  const [b2Title, setB2Title] = useState("");
-  const [b2Desc, setB2Desc] = useState("");
-  const [b2Discount, setB2Discount] = useState("");
-  const [b2Link, setB2Link] = useState("");
 
   const [bookingGallery, setBookingGallery] = useState<GalleryImageItem[]>([]);
   const [storyBanner, setStoryBanner] = useState<ShopStoryBannerData>({
@@ -47,19 +33,6 @@ export default function PromoBannersSettings() {
   useEffect(() => {
     if (featuredProductsSection) {
       const settings = featuredProductsSection.settings_json || {};
-      setB1Image(settings.banner1_image || "");
-      setB1Badge(settings.banner1_badge || "");
-      setB1Title(settings.banner1_title || "");
-      setB1Desc(settings.banner1_desc || "");
-      setB1Discount(settings.banner1_discount || "");
-      setB1Link(settings.banner1_link || "");
-
-      setB2Image(settings.banner2_image || "");
-      setB2Badge(settings.banner2_badge || "");
-      setB2Title(settings.banner2_title || "");
-      setB2Desc(settings.banner2_desc || "");
-      setB2Discount(settings.banner2_discount || "");
-      setB2Link(settings.banner2_link || "");
       setBookingGallery(Array.isArray(settings.booking_gallery) ? settings.booking_gallery : []);
       if (settings.shop_story_banner) {
         setStoryBanner({
@@ -81,19 +54,6 @@ export default function PromoBannersSettings() {
     try {
       const updatedSettings = {
         ...(featuredProductsSection.settings_json || {}),
-        banner1_image: b1Image,
-        banner1_badge: b1Badge,
-        banner1_title: b1Title,
-        banner1_desc: b1Desc,
-        banner1_discount: b1Discount,
-        banner1_link: b1Link,
-
-        banner2_image: b2Image,
-        banner2_badge: b2Badge,
-        banner2_title: b2Title,
-        banner2_desc: b2Desc,
-        banner2_discount: b2Discount,
-        banner2_link: b2Link,
         booking_gallery: bookingGallery.map((item, idx) => ({ ...item, sort_order: idx })),
         shop_story_banner: storyBanner,
       };
@@ -103,9 +63,9 @@ export default function PromoBannersSettings() {
         settings_json: updatedSettings,
       });
 
-      toast.success("Promo Banners updated successfully!");
+      toast.success("Homepage visuals updated successfully!");
     } catch (err: any) {
-      toast.error(err.message || "Failed to update Promo Banners.");
+      toast.error(err.message || "Failed to update homepage visuals.");
     }
   };
 
@@ -132,148 +92,15 @@ export default function PromoBannersSettings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <ImageIcon className="h-6 w-6" /> Promo Banners
-          </h1>
+          <h1 className="text-2xl font-bold">Homepage Visuals</h1>
           <p className="text-muted-foreground mt-1">
-            Configure the 2 homepage promotional banners (located below Featured Products)
+            Manage the homepage booking gallery and story banner.
           </p>
         </div>
         <Button onClick={handleSave} disabled={updateSection.isPending} className="gap-2 cursor-pointer">
           <Save className="h-4 w-4" />
-          {updateSection.isPending ? "Saving..." : "Save Banners"}
+          {updateSection.isPending ? "Saving..." : "Save Changes"}
         </Button>
-      </div>
-
-      <Card className="bg-blue-50/20 border-blue-200/50">
-        <CardContent className="pt-4 flex gap-2.5 items-start text-xs text-blue-700 dark:text-blue-300">
-          <Info className="h-4 w-4 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold">Tip:</span> If you want to use the banner as a **clean, image-only clickable banner link** without any overlay text or buttons, simply leave the **Badge, Title, Description, and Discount text fields empty**. Only the uploaded image will be rendered, and clicking it will direct users to the configured link.
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Banner 1 (Left) */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Banner 1 (Left Banner)</CardTitle>
-            <CardDescription>Configure properties for the left-side homepage promo banner</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-2">Banner Image</label>
-              <ImageUpload
-                value={b1Image}
-                onChange={setB1Image}
-                folder="banners"
-              />
-            </div>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Badge Text</label>
-                <Input
-                  value={b1Badge}
-                  onChange={(e) => setB1Badge(e.target.value)}
-                  placeholder="e.g., Limited Time Offer (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Banner Title</label>
-                <Input
-                  value={b1Title}
-                  onChange={(e) => setB1Title(e.target.value)}
-                  placeholder="e.g., Premium Sports Gear (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Description</label>
-                <Input
-                  value={b1Desc}
-                  onChange={(e) => setB1Desc(e.target.value)}
-                  placeholder="e.g., Elevate your workout... (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Discount/Label Text</label>
-                <Input
-                  value={b1Discount}
-                  onChange={(e) => setB1Discount(e.target.value)}
-                  placeholder="e.g., Up to 35% OFF (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Redirection Link</label>
-                <Input
-                  value={b1Link}
-                  onChange={(e) => setB1Link(e.target.value)}
-                  placeholder="e.g., /shop or category path"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Banner 2 (Right) */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Banner 2 (Right Banner)</CardTitle>
-            <CardDescription>Configure properties for the right-side homepage promo banner</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-2">Banner Image</label>
-              <ImageUpload
-                value={b2Image}
-                onChange={setB2Image}
-                folder="banners"
-              />
-            </div>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Badge Text</label>
-                <Input
-                  value={b2Badge}
-                  onChange={(e) => setB2Badge(e.target.value)}
-                  placeholder="e.g., New Arrivals (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Banner Title</label>
-                <Input
-                  value={b2Title}
-                  onChange={(e) => setB2Title(e.target.value)}
-                  placeholder="e.g., Next-Gen Athletic Sneakers (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Description</label>
-                <Input
-                  value={b2Desc}
-                  onChange={(e) => setB2Desc(e.target.value)}
-                  placeholder="e.g., Engineered for speed... (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Discount/Label Text</label>
-                <Input
-                  value={b2Discount}
-                  onChange={(e) => setB2Discount(e.target.value)}
-                  placeholder="e.g., Run Fast (leave blank to hide)"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Redirection Link</label>
-                <Input
-                  value={b2Link}
-                  onChange={(e) => setB2Link(e.target.value)}
-                  placeholder="e.g., /shop or category path"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Booking CTA Gallery (5 Images) */}

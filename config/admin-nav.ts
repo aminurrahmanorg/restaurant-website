@@ -70,7 +70,7 @@ export const ADMIN_NAVIGATION: AdminNavItem[] = [
     section: "Store",
   },
   {
-    name: "Promo Banners",
+    name: "Homepage Visuals",
     href: "/admin/promo-banners",
     icon: Image,
     roles: ["admin", "manager"],
