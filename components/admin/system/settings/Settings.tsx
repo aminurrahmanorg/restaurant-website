@@ -23,6 +23,30 @@ import { MarketingSettingsTab } from "./MarketingSettingsTab";
 import { StoreSettingsTab } from "./StoreSettingsTab";
 import { ThemeSettingsTab } from "./ThemeSettingsTab";
 
+async function getFunctionErrorMessage(error: unknown): Promise<string> {
+  if (
+    error instanceof Error &&
+    "context" in error &&
+    error.context instanceof Response
+  ) {
+    try {
+      const body: unknown = await error.context.clone().json();
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "error" in body &&
+        typeof body.error === "string"
+      ) {
+        return body.error;
+      }
+    } catch {
+      // Fall back to the Functions client error when the response is not JSON.
+    }
+  }
+
+  return error instanceof Error ? error.message : "Unknown error";
+}
+
 export default function AdminSettings() {
   const { settings, t, isLoading: siteLoading } = useSiteSettings();
   const { data: storeSettings, isLoading: storeLoading } = useStoreSettings();
@@ -109,18 +133,25 @@ export default function AdminSettings() {
     try {
       const {
         data: { session },
+        error: sessionError,
       } = await supabase.auth.getSession();
-      if (!session) return;
-      const response = await supabase.functions.invoke("manage-capi-token", {
+      if (sessionError) throw sessionError;
+      if (!session) throw new Error("Please sign in again to check the token.");
+
+      const { data, error } = await supabase.functions.invoke("manage-capi-token", {
         method: "GET",
       });
-      if (response.data) {
-        setHasCapiToken(response.data.has_token || false);
-        setCapiTokenMasked(response.data.masked || null);
-        setTokenLastUpdated(response.data.updated_at || null);
+      if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.error || "Unexpected response from token service.");
       }
-    } catch {
-      // Silently fail
+
+      setHasCapiToken(Boolean(data.has_token));
+      setCapiTokenMasked(data.masked || null);
+      setTokenLastUpdated(data.updated_at || null);
+    } catch (error) {
+      const message = await getFunctionErrorMessage(error);
+      toast.error(`Could not check the saved CAPI token: ${message}`);
     }
   }, []);
 
@@ -293,19 +324,21 @@ export default function AdminSettings() {
     }
     setIsSavingToken(true);
     try {
-      const response = await supabase.functions.invoke("manage-capi-token", {
+      const { data, error } = await supabase.functions.invoke("manage-capi-token", {
         body: { access_token: capiToken.trim() },
       });
-      if (response.data?.success) {
-        toast.success("Access token saved securely");
-        setCapiToken("");
-        setShowTokenInput(false);
-        await fetchTokenStatus();
-      } else {
-        toast.error(response.data?.error || "Failed to save token");
+      if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.error || "Unexpected response from token service.");
       }
-    } catch {
-      toast.error("Failed to save access token");
+
+      toast.success("Access token saved securely");
+      setCapiToken("");
+      setShowTokenInput(false);
+      await fetchTokenStatus();
+    } catch (error) {
+      const message = await getFunctionErrorMessage(error);
+      toast.error(`Failed to save access token: ${message}`);
     } finally {
       setIsSavingToken(false);
     }
